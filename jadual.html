@@ -95,7 +95,7 @@
 import { sb, sesi, logMasuk, ini, esc } from './js/db.js?v=10';
 import { pasangNavBawah } from './js/navbawah.js?v=2';
 import { kuotaAI } from './js/kuotaai.js?v=1';
-import { HARI, hariSekolah, jm, minit, rehat, padanGuru, gabungHalaman, binaGrid, warnaSubjek, bacaJson } from './js/jadual.js?v=2';
+import { HARI, hariSekolah, jm, minit, rehat, padanGuru, gabungHalaman, binaGrid, warnaSubjek, bacaJson } from './js/jadual.js?v=3';
 const $ = id => document.getElementById(id);
 const kini = new Date(), hariIni = kini.getDay(), minitKini = kini.getHours() * 60 + kini.getMinutes();
 const telefon = matchMedia('(max-width: 640px)');
@@ -124,7 +124,16 @@ function isiPilih() {
 
 function slotDipilih() {
   if (!pilihan) return [];
-  const utama = slot.filter(s => mod === 'guru' ? s.guru_id === pilihan : s.kelas === pilihan);
+  let utama = slot.filter(s => mod === 'guru' ? s.guru_id === pilihan : s.kelas === pilihan);
+  if (mod === 'kelas') { // gabung pengajaran bersama (beberapa guru, satu waktu) menjadi satu sel
+    const g = new Map();
+    for (const s of utama) {
+      const k = `${s.hari}|${s.mula}|${s.tamat}|${s.subjek}`, gr = guru.find(x => x.id === s.guru_id), nm = gr ? namaPendek(gr.nama) : s.guru_nama;
+      if (g.has(k)) { const a = g.get(k); if (nm && !a._nama.includes(nm)) a._nama.push(nm); a.bilik ||= s.bilik; }
+      else g.set(k, { ...s, _nama: nm ? [nm] : [] });
+    }
+    utama = [...g.values()];
+  }
   // tambah REHAT/PERHIMPUNAN pada hari yang sama sebagai konteks (tanpa bertindih)
   const r = slot.filter(s => rehat(s) && !s.kelas && hariList.includes(s.hari))
     .filter(s => !utama.some(u => u.hari === s.hari && minit(u.mula) < minit(s.tamat) && minit(s.mula) < minit(u.tamat)));
@@ -136,7 +145,8 @@ function labelSel(s) {
   if (rehat(s)) return { a: s.subjek, b: '' };
   if (mod === 'guru') return { a: s.subjek, b: [s.kelas, s.bilik].filter(Boolean).join(' · ') };
   const g = guru.find(x => x.id === s.guru_id);
-  return { a: s.subjek, b: [g ? namaPendek(g.nama) : s.guru_nama, s.bilik].filter(Boolean).join(' · ') };
+  const nm = s._nama ? s._nama.join(' / ') : g ? namaPendek(g.nama) : s.guru_nama;
+  return { a: s.subjek, b: [nm, s.bilik].filter(Boolean).join(' · ') };
 }
 const sedang = s => s.hari === hariIni && minit(s.mula) <= minitKini && minitKini < minit(s.tamat);
 

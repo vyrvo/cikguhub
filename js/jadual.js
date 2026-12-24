@@ -45,17 +45,22 @@ export function padanGuru(mentah, senarai) {
 const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 export function gabungHalaman(halaman) {
   const peta = new Map();
-  for (const h of halaman) {
+  const asal = new Map(); // slot → indeks halaman sumber
+  halaman.forEach((h, hi) => {
     for (const s of h.slot || []) {
       const kelas = s.kelas || (h.jenis === 'kelas' ? h.pemilik : null) || null;
       const guru = s.guru || (h.jenis === 'guru' ? h.pemilik : null) || null;
       const r = rehat(s);
       const kunci = [s.hari, s.mula, s.tamat, r ? '' : norm(kelas), norm(s.subjek), r ? '' : norm(guru) && !kelas ? norm(guru) : ''].join('|');
-      const ada = peta.get(kunci);
+      let k = kunci, ada = peta.get(k);
+      // pengajaran bersama: dua guru berbeza untuk slot yang sama DALAM halaman yang sama → slot berasingan
+      // (halaman lain dengan ejaan nama berbeza dianggap guru yang sama)
+      if (ada && !r && guru && ada.guru && norm(ada.guru) !== norm(guru) && asal.get(ada) === hi) { k = kunci + '|g:' + norm(guru); ada = peta.get(k); }
       if (ada) { ada.guru ||= guru; ada.bilik ||= s.bilik || null; ada.kelas ||= kelas; continue; }
-      peta.set(kunci, { hari: s.hari, mula: s.mula, tamat: s.tamat, subjek: s.subjek, kelas: r ? null : kelas, guru: r ? null : guru, bilik: s.bilik || null });
+      const baru = { hari: s.hari, mula: s.mula, tamat: s.tamat, subjek: s.subjek, kelas: r ? null : kelas, guru: r ? null : guru, bilik: s.bilik || null };
+      peta.set(k, baru); asal.set(baru, hi);
     }
-  }
+  });
   return [...peta.values()].sort((a, b) => a.hari - b.hari || a.mula.localeCompare(b.mula) || norm(a.kelas).localeCompare(norm(b.kelas)));
 }
 
