@@ -54,6 +54,9 @@
 .ai-zon.seret { background: #EDE9FE; border-color: #6D28D9; }
 .jw-fail { font-weight: 700; color: #6D28D9; font-size: 13px; }
 .jw-tip { margin: 10px 0 0; font-size: 13px; }
+.jw-json { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: #F5F3FF; font-size: 13px; }
+.jw-json span { flex: 1 1 200px; color: #5B5B7A; }
+.jw-json label.tp-btn { margin: 0; display: inline-flex; align-items: center; }
 .ai-putar { display: inline-block; width: 14px; height: 14px; border: 2px solid #C4B5FD; border-top-color: #6D28D9; border-radius: 50%; animation: putar .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
 @keyframes putar { to { transform: rotate(360deg); } }
 .jw-prog { height: 8px; border-radius: 99px; background: #EDE9FE; overflow: hidden; }

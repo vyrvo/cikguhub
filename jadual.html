@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/navbawah.css?v=1">
 <link rel="stylesheet" href="css/utama.css?v=15">
 <link rel="stylesheet" href="css/tempahan.css?v=1">
-<link rel="stylesheet" href="css/jadual.css?v=2">
+<link rel="stylesheet" href="css/jadual.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -63,6 +63,12 @@
       <span id="aiNamaFail" class="jw-fail"></span>
     </label>
     <p class="muted jw-tip">💡 Paling tepat: jadual <b>ikut kelas</b> (satu halaman satu kelas). Setiap halaman dibaca berasingan.</p>
+    <div class="jw-json">
+      <span>Tiada kuota AI atau sudah ada data jadual?</span>
+      <label class="tp-btn kecil">📄 Muat naik fail JSON (tanpa AI)<input type="file" id="jsonFail" accept=".json,application/json" hidden></label>
+      <button type="button" class="tp-btn teks kecil" id="contohJson">Muat turun contoh</button>
+    </div>
+    <p id="jsonRalat" class="ralat" role="alert"></p>
     <p id="kuotaAi" class="kuota-baris"></p>
     <p id="aiRalat1" class="ralat" role="alert"></p>
     <div class="aksi"><button type="button" class="tp-btn utama" id="aiMula" disabled>Baca dengan AI</button></div>
@@ -89,7 +95,7 @@
 import { sb, sesi, logMasuk, ini, esc } from './js/db.js?v=10';
 import { pasangNavBawah } from './js/navbawah.js?v=2';
 import { kuotaAI } from './js/kuotaai.js?v=1';
-import { HARI, hariSekolah, jm, minit, rehat, padanGuru, gabungHalaman, binaGrid, warnaSubjek } from './js/jadual.js?v=1';
+import { HARI, hariSekolah, jm, minit, rehat, padanGuru, gabungHalaman, binaGrid, warnaSubjek, bacaJson } from './js/jadual.js?v=2';
 const $ = id => document.getElementById(id);
 const kini = new Date(), hariIni = kini.getDay(), minitKini = kini.getHours() * 60 + kini.getMinutes();
 const telefon = matchMedia('(max-width: 640px)');
@@ -222,11 +228,11 @@ $('pilih').addEventListener('change', e => { pilihan = e.target.value || null; i
 $('saya').addEventListener('click', () => { mod = 'guru'; pilihan = guruSaya; isiPilih(); papar(); });
 
 // ---------- admin: AI baca jadual ----------
-const ai = { fail: [], kerja: [], hasil: [], padan: new Map(), sesi: null };
+const ai = { fail: [], kerja: [], hasil: [], padan: new Map(), sesi: null, json: false };
 let kuota = null, bolehAi = true;
 const base64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
 function aiReset() {
-  ai.fail = []; $('aiFail').value = ''; $('aiNamaFail').textContent = ''; $('aiMula').disabled = true;
+  ai.fail = []; ai.json = false; $('aiFail').value = ''; $('jsonFail').value = ''; $('jsonRalat').textContent = ''; $('aiNamaFail').textContent = ''; $('aiMula').disabled = true;
   ['ai2', 'ai3'].forEach(id => $(id).style.display = 'none'); $('ai1').style.display = '';
 }
 $('bukaAi').addEventListener('click', () => { aiReset(); kuota.segar(); $('dlgAi').showModal(); });
@@ -307,6 +313,33 @@ $('aiMula').addEventListener('click', async () => {
   semak();
 });
 
+// ---------- import JSON (tanpa AI, tanpa kuota) ----------
+$('jsonFail').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('jsonRalat').textContent = '';
+  try {
+    const { halaman, salah } = bacaJson(await f.text());
+    if (!halaman.some(h => h.slot.length)) throw new Error('Tiada slot yang sah dalam fail.' + (salah.length ? ` ${salah.length} slot ditolak (semak hari/mula/tamat/subjek).` : ''));
+    ai.json = true;
+    ai.kerja = halaman.map((h, i) => ({ label: `${f.name}${halaman.length > 1 ? ` · bahagian ${i + 1}` : ''}`, status: 'siap', hasil: h }));
+    if (salah.length) ai.kerja[0].hasil = { ...ai.kerja[0].hasil, nota: `${salah.length} slot ditolak kerana data tidak lengkap: ${salah.slice(0, 8).join(', ')}${salah.length > 8 ? '…' : ''}` };
+    $('ai1').style.display = 'none'; $('ai2').style.display = '';
+    lukisHalaman(); semak();
+  } catch (err) { $('jsonRalat').textContent = err.message; e.target.value = ''; }
+});
+$('contohJson').addEventListener('click', () => {
+  const contoh = { halaman: [{ kelas: '1 Amanah', slot: [
+    { hari: 'Isnin', mula: '07:00', tamat: '07:30', subjek: 'BM', guru: 'Nama Guru A' },
+    { hari: 'Isnin', mula: '07:30', tamat: '08:30', subjek: 'MT', guru: 'Nama Guru B', bilik: 'Makmal' },
+    { hari: 'Isnin', mula: '09:00', tamat: '09:15', subjek: 'REHAT' },
+  ] }, { kelas: '1 Bestari', slot: [
+    { hari: 'Selasa', mula: '07:00', tamat: '08:00', subjek: 'BI', guru: 'Nama Guru C' },
+  ] }] };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(contoh, null, 2)], { type: 'application/json' }));
+  a.download = 'contoh-jadual-cikguhub.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
 function semak() {
   const ok = ai.kerja.filter(k => k.status === 'siap').map(k => k.hasil);
   ai.hasil = gabungHalaman(ok);
@@ -342,7 +375,7 @@ $('aiSimpan').addEventListener('click', async () => {
   const { error } = await sb.rpc('simpan_jadual', { p_sekolah: sid, p_slot: data, p_ganti: ganti });
   $('aiSimpan').disabled = false;
   if (error) { $('aiMesej').textContent = 'Gagal simpan: ' + error.message; return; }
-  kuota.tamat();
+  if (!ai.json) kuota.tamat();
   $('dlgAi').close(); pilihan = null; muat();
 });
 

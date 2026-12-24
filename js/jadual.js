@@ -73,3 +73,44 @@ export function warnaSubjek(subjek) {
   let h = 0; for (const c of norm(subjek)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return PALET[h % PALET.length];
 }
+
+// ---------- import JSON (tanpa AI) ----------
+// Terima: [slot…] | {slot:[…]} | {halaman:[{jenis, pemilik, slot:[…]}]} | [{kelas|guru, slot:[…]}…]
+// slot: { hari: "Isnin" | 1, mula: "07:30", tamat: "08:00", subjek, kelas?, guru?, bilik? }
+const HARI_ALIAS = { ahad: 0, sun: 0, sunday: 0, isnin: 1, mon: 1, monday: 1, selasa: 2, tue: 2, tuesday: 2, rabu: 3, wed: 3, wednesday: 3,
+  khamis: 4, thu: 4, thursday: 4, jumaat: 5, "juma'at": 5, fri: 5, friday: 5, sabtu: 6, sat: 6, saturday: 6 };
+const hariNo = h => {
+  if (typeof h === 'number' && h >= 0 && h <= 6) return h;
+  const t = String(h ?? '').trim().toLowerCase();
+  if (/^[0-6]$/.test(t)) return +t;
+  return HARI_ALIAS[t] ?? HARI_ALIAS[t.slice(0, 3)] ?? -1;
+};
+const jamJson = v => {
+  const m = String(v ?? '').trim().match(/^(\d{1,2})[:.](\d{2})$/);
+  if (!m || +m[1] > 23 || +m[2] > 59) return null;
+  return `${m[1].padStart(2, '0')}:${m[2]}`;
+};
+const teksJ = (v, n) => (typeof v === 'string' || typeof v === 'number') && String(v).trim() ? String(v).trim().slice(0, n) : null;
+
+export function bacaJson(teks) {
+  let d;
+  try { d = JSON.parse(teks); } catch (e) { throw new Error('Fail bukan JSON yang sah: ' + e.message); }
+  let halaman;
+  if (Array.isArray(d)) halaman = d.length && Array.isArray(d[0]?.slot) ? d : [{ slot: d }];
+  else if (d && Array.isArray(d.halaman)) halaman = d.halaman;
+  else if (d && Array.isArray(d.slot)) halaman = [d];
+  else throw new Error('Format tidak dikenali. Perlu senarai "slot".');
+  const salah = [];
+  const hasil = halaman.map((h, hi) => {
+    const jenis = h.jenis || (h.kelas ? 'kelas' : h.guru ? 'guru' : 'induk');
+    const pemilik = teksJ(h.pemilik ?? h.kelas ?? h.guru, 120);
+    const slot = [];
+    (h.slot || []).forEach((s, i) => {
+      const hari = hariNo(s.hari), mula = jamJson(s.mula), tamat = jamJson(s.tamat), subjek = teksJ(s.subjek, 80);
+      if (hari < 0 || !mula || !tamat || tamat <= mula || !subjek) { salah.push(`${halaman.length > 1 ? `bahagian ${hi + 1}, ` : ''}slot ${i + 1}`); return; }
+      slot.push({ hari, mula, tamat, subjek, kelas: teksJ(s.kelas, 60), guru: teksJ(s.guru, 120), bilik: teksJ(s.bilik, 60) });
+    });
+    return { jenis, pemilik, slot, nota: null };
+  });
+  return { halaman: hasil, salah };
+}
