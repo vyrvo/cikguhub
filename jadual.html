@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/navbawah.css?v=1">
 <link rel="stylesheet" href="css/utama.css?v=15">
 <link rel="stylesheet" href="css/tempahan.css?v=1">
-<link rel="stylesheet" href="css/jadual.css?v=3">
+<link rel="stylesheet" href="css/jadual.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -36,7 +36,7 @@
       </div>
       <select id="pilih" aria-label="Pilih guru atau kelas"></select>
       <button type="button" class="tp-btn teks" id="saya" style="display:none">Jadual saya</button>
-      <button type="button" class="tp-btn utama" id="bukaAi" style="display:none">✨ Muat naik jadual</button>
+      <button type="button" class="tp-btn utama" id="bukaMohon" style="display:none">📨 Mohon jadual</button>
     </div>
   </section>
 
@@ -49,52 +49,29 @@
   <footer>CikguHub · by Vyrvo · Aplikasi percuma</footer>
 </div>
 
-<dialog id="dlgAi" class="tp-dlg jw-dlg">
+<dialog id="dlgMohon" class="tp-dlg jw-dlg">
   <div class="jw-dlg-atas">
-    <div><h2>✨ Muat naik jadual sekolah</h2><p class="muted" id="aiSub">AI akan membaca jadual dan menyusunnya menjadi grid untuk setiap guru dan kelas.</p></div>
-    <button type="button" class="tp-btn" id="tutupAi" aria-label="Tutup">✕</button>
+    <div><h2>📨 Mohon jadual dimasukkan</h2><p class="muted">Muat naik jadual waktu kelas dan guru. Pasukan Vyrvo akan memasukkannya ke dalam sistem untuk sekolah anda.</p></div>
+    <button type="button" class="tp-btn" data-tutup aria-label="Tutup">✕</button>
   </div>
-
-  <div id="ai1">
-    <label class="ai-zon" id="aiZon">
-      <input type="file" id="aiFail" accept=".pdf,image/png,image/jpeg,image/webp,.xlsx,.xls,.csv" multiple hidden>
+  <div id="mohonStatus"></div>
+  <form id="borangMohon">
+    <label class="ai-zon" id="mohonZon">
+      <input type="file" id="mohonFail" accept=".pdf,image/png,image/jpeg,image/webp,.xlsx,.xls,.csv" multiple hidden>
       <b>Pilih atau seret fail jadual ke sini</b>
-      <span class="muted">PDF (cth. eksport aSc Timetables), gambar atau Excel. Boleh pilih beberapa fail.</span>
-      <span id="aiNamaFail" class="jw-fail"></span>
+      <span class="muted">PDF (cth. eksport aSc Timetables), gambar atau Excel · maksimum 20 MB setiap fail, sehingga 30 fail.</span>
+      <span id="mohonNamaFail" class="jw-fail"></span>
     </label>
-    <p class="muted jw-tip">💡 Paling tepat: jadual <b>ikut kelas</b> (satu halaman satu kelas). Setiap halaman dibaca berasingan.</p>
-    <div class="jw-json">
-      <span>Tiada kuota AI atau sudah ada data jadual?</span>
-      <label class="tp-btn kecil">📄 Muat naik fail JSON (tanpa AI)<input type="file" id="jsonFail" accept=".json,application/json" hidden></label>
-      <button type="button" class="tp-btn teks kecil" id="contohJson">Muat turun contoh</button>
-    </div>
-    <p id="jsonRalat" class="ralat" role="alert"></p>
-    <p id="kuotaAi" class="kuota-baris"></p>
-    <p id="aiRalat1" class="ralat" role="alert"></p>
-    <div class="aksi"><button type="button" class="tp-btn utama" id="aiMula" disabled>Baca dengan AI</button></div>
-  </div>
-
-  <div id="ai2" style="display:none">
-    <div class="jw-prog"><div class="jw-prog-bar" id="aiBar"></div></div>
-    <p id="aiStatus" class="muted" role="status" aria-live="polite"></p>
-    <div id="aiHalaman" class="jw-halaman"></div>
-  </div>
-
-  <div id="ai3" style="display:none">
-    <div id="aiRumus" class="jw-rumus"></div>
-    <h3 class="jw-h3">Padankan nama guru <span class="muted" id="bilTakPadan"></span></h3>
-    <p class="muted" style="margin:0 0 8px">Nama dalam jadual dipadankan dengan senarai Guru CikguHub. Betulkan yang salah atau belum dipadankan supaya setiap guru nampak jadual sendiri.</p>
-    <div id="aiPadan" class="jw-padan"></div>
-    <label class="jw-ganti"><input type="checkbox" id="aiGanti" checked> Ganti semua jadual sedia ada</label>
-    <p id="aiMesej" class="ralat" role="alert"></p>
-    <div class="aksi"><button type="button" class="tp-btn" id="aiSemula">← Fail lain</button><button type="button" class="tp-btn utama" id="aiSimpan">Simpan jadual</button></div>
-  </div>
+    <p class="muted jw-tip">💡 Sertakan jadual <b>ikut kelas</b> dan jadual <b>ikut guru</b> jika ada, supaya setiap guru dipadankan dengan tepat.</p>
+    <label class="jw-catatan">Catatan (pilihan)<textarea id="mohonCatatan" maxlength="1000" rows="3" placeholder="cth. Jadual berkuat kuasa 4 Januari 2027. Sekolah sesi pagi sahaja."></textarea></label>
+    <p id="mohonRalat" class="ralat" role="alert"></p>
+    <div class="aksi"><button type="submit" class="tp-btn utama" id="mohonHantar" disabled>Hantar permohonan</button></div>
+  </form>
 </dialog>
 
 <script type="module">
 import { sb, sesi, logMasuk, ini, esc } from './js/db.js?v=10';
 import { pasangNavBawah } from './js/navbawah.js?v=2';
-import { kuotaAI } from './js/kuotaai.js?v=1';
 import { HARI, hariSekolah, jm, minit, rehat, padanGuru, gabungHalaman, binaGrid, warnaSubjek, bacaJson } from './js/jadual.js?v=3';
 const $ = id => document.getElementById(id);
 const kini = new Date(), hariIni = kini.getDay(), minitKini = kini.getHours() * 60 + kini.getMinutes();
@@ -166,7 +143,7 @@ function papar() {
     <div><span>Seminggu</span><b>${ajar.length} waktu <small>${jamSeminggu} jam</small></b></div>`;
 
   if (!slot.length) {
-    $('papar').innerHTML = `<p class="kosong">Jadual sekolah belum dimuat naik.${admin ? ' Tekan <b>✨ Muat naik jadual</b> untuk mula.' : ' Minta admin sekolah memuat naik jadual waktu.'}</p>`;
+    $('papar').innerHTML = `<p class="kosong">Jadual sekolah belum dimuat naik.${admin ? ' Tekan <b>📨 Mohon jadual</b> dan muat naik jadual sekolah — pasukan Vyrvo akan memasukkannya untuk anda.' : ' Minta admin sekolah memuat naik jadual waktu.'}</p>`;
     return;
   }
   if (!pilihan) { $('papar').innerHTML = '<p class="kosong">Pilih guru atau kelas.</p>'; return; }
@@ -238,155 +215,59 @@ $('pilih').addEventListener('change', e => { pilihan = e.target.value || null; i
 $('saya').addEventListener('click', () => { mod = 'guru'; pilihan = guruSaya; isiPilih(); papar(); });
 
 // ---------- admin: AI baca jadual ----------
-const ai = { fail: [], kerja: [], hasil: [], padan: new Map(), sesi: null, json: false };
-let kuota = null, bolehAi = true;
-const base64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
-function aiReset() {
-  ai.fail = []; ai.json = false; $('aiFail').value = ''; $('jsonFail').value = ''; $('jsonRalat').textContent = ''; $('aiNamaFail').textContent = ''; $('aiMula').disabled = true;
-  ['ai2', 'ai3'].forEach(id => $(id).style.display = 'none'); $('ai1').style.display = '';
+// ---------- permohonan masukkan jadual (admin) ----------
+const mohon = { fail: [], akhir: null };
+const STATUS = { baru: ['⏳', 'Permohonan dihantar — menunggu tindakan Vyrvo'], proses: ['🛠️', 'Jadual anda sedang dimasukkan oleh Vyrvo'], siap: ['✅', 'Jadual telah dimasukkan'], tolak: ['⚠️', 'Permohonan tidak dapat diproses'] };
+const tarikhP = d => new Date(d).toLocaleString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+async function muatMohon() {
+  const { data } = await sb.from('jadual_permohonan').select('id, status, catatan, nota_sa, fail, created_at, diproses_at').eq('sekolah_id', sid).order('created_at', { ascending: false }).limit(1);
+  mohon.akhir = data?.[0] ?? null;
+  const p = mohon.akhir, aktif = p && (p.status === 'baru' || p.status === 'proses');
+  $('mohonStatus').innerHTML = p ? `<div class="jw-mohon ${p.status}"><span class="ik">${STATUS[p.status][0]}</span><div><b>${STATUS[p.status][1]}</b>
+      <small>Dihantar ${tarikhP(p.created_at)} · ${p.fail.length} fail${p.diproses_at ? ` · dikemas kini ${tarikhP(p.diproses_at)}` : ''}</small>
+      ${p.nota_sa ? `<q>${esc(p.nota_sa)}</q>` : ''}</div></div>` : '';
+  $('borangMohon').style.display = aktif ? 'none' : '';
+  $('bukaMohon').textContent = aktif ? `${STATUS[p.status][0]} Status permohonan` : '📨 Mohon jadual';
 }
-$('bukaAi').addEventListener('click', () => { aiReset(); kuota.segar(); $('dlgAi').showModal(); });
-$('tutupAi').addEventListener('click', () => $('dlgAi').close());
-$('aiSemula').addEventListener('click', aiReset);
-function pilihFail(fs) {
-  ai.fail = [...fs].filter(f => f.size <= 40 * 1024 * 1024);
-  $('aiNamaFail').textContent = ai.fail.map(f => f.name).join(', ');
-  $('aiMula').disabled = !ai.fail.length || !bolehAi;
+function pilihMohon(fs) {
+  $('mohonRalat').textContent = '';
+  const terlalu = [...fs].filter(f => f.size > 20 * 1024 * 1024);
+  mohon.fail = [...fs].filter(f => f.size <= 20 * 1024 * 1024).slice(0, 30);
+  $('mohonNamaFail').textContent = mohon.fail.map(f => f.name).join(', ');
+  if (terlalu.length) $('mohonRalat').textContent = `${terlalu.length} fail melebihi 20 MB dan tidak disertakan.`;
+  $('mohonHantar').disabled = !mohon.fail.length;
 }
-$('aiFail').addEventListener('change', e => pilihFail(e.target.files));
-const zon = $('aiZon');
-['dragenter', 'dragover'].forEach(t => zon.addEventListener(t, e => { e.preventDefault(); zon.classList.add('seret'); }));
-['dragleave', 'drop'].forEach(t => zon.addEventListener(t, e => { e.preventDefault(); zon.classList.remove('seret'); }));
-zon.addEventListener('drop', e => pilihFail(e.dataTransfer.files));
-
-async function binaKerja() {
-  const kerja = [];
-  for (const f of ai.fail) {
-    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
-      const buf = await f.arrayBuffer();
-      try {
-        const { PDFDocument } = await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm');
-        const src = await PDFDocument.load(buf, { ignoreEncryption: true });
-        const n = src.getPageCount();
-        for (let i = 0; i < n; i++) {
-          const d = await PDFDocument.create(); const [p] = await d.copyPages(src, [i]); d.addPage(p);
-          kerja.push({ label: `${f.name} · hlm ${i + 1}`, body: { fail: { jenis: 'application/pdf', data: base64(await d.save()) } } });
-        }
-      } catch (e) { console.warn('pecah PDF gagal, hantar keseluruhan', e); kerja.push({ label: f.name, body: { fail: { jenis: 'application/pdf', data: base64(buf) } } }); }
-    } else if (/\.(xlsx|xls)$/i.test(f.name)) {
-      const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
-      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-      for (const n of wb.SheetNames) kerja.push({ label: `${f.name} · ${n}`, body: { teks: `### ${n}\n` + XLSX.utils.sheet_to_csv(wb.Sheets[n], { blankrows: false }) } });
-    } else if (/\.csv$/i.test(f.name)) {
-      kerja.push({ label: f.name, body: { teks: await f.text() } });
-    } else if (/^image\//.test(f.type)) {
-      kerja.push({ label: f.name, body: { fail: { jenis: f.type, data: base64(await f.arrayBuffer()) } } });
-    }
-  }
-  return kerja;
-}
-
-async function jalan(k) {
-  k.status = 'baca'; lukisHalaman();
-  for (let cubaan = 0; cubaan < 2; cubaan++) {
-    const { data, error } = await sb.functions.invoke('ai-jadual', { body: { sekolah_id: sid, sesi_id: ai.sesi, ...k.body } });
-    if (!error) { k.status = 'siap'; k.hasil = data; lukisHalaman(); return; }
-    let m = error.message; try { m = (await error.context.json()).ralat || m; } catch {}
-    k.ralat = m;
-    if (/Had |Hanya admin|tidak disokong|dikonfigurasi|Sesi AI/.test(m)) break;
-  }
-  k.status = 'gagal'; lukisHalaman();
-}
-function lukisHalaman() {
-  const siap = ai.kerja.filter(k => k.status === 'siap' || k.status === 'gagal').length;
-  $('aiBar').style.width = (ai.kerja.length ? siap / ai.kerja.length * 100 : 0) + '%';
-  $('aiStatus').textContent = siap < ai.kerja.length ? `AI sedang membaca… ${siap}/${ai.kerja.length} halaman siap. Jangan tutup tetingkap ini.` : `Selesai: ${siap} halaman.`;
-  $('aiHalaman').innerHTML = ai.kerja.map((k, i) => `<div class="jw-hlm ${k.status || ''}">
-    <span class="ik">${{ siap: '✓', gagal: '✕', baca: '<i class="ai-putar"></i>' }[k.status] || '…'}</span>
-    <span class="nm">${esc(k.label)}</span>
-    <span class="ket">${k.status === 'siap' ? `${k.hasil.jenis === 'lain' ? 'Bukan jadual' : esc((k.hasil.jenis === 'kelas' ? 'Kelas ' : k.hasil.jenis === 'guru' ? 'Guru ' : 'Induk ') + (k.hasil.pemilik || ''))} · ${k.hasil.slot.length} slot` : k.status === 'gagal' ? esc(k.ralat || 'Gagal') + ` <button type="button" class="tp-btn kecil" data-ulang="${i}">Cuba semula</button>` : ''}</span></div>`).join('');
-}
-$('aiHalaman').addEventListener('click', async e => { const i = e.target.dataset.ulang; if (i == null) return; await jalan(ai.kerja[+i]); semak(); });
-
-$('aiMula').addEventListener('click', async () => {
-  $('aiRalat1').textContent = '';
-  try { ai.sesi = await kuota.sesi(); } catch (e) { $('aiRalat1').textContent = e.message; return; }
-  if (!ai.sesi) return;
-  $('ai1').style.display = 'none'; $('ai2').style.display = '';
-  $('aiStatus').innerHTML = '<i class="ai-putar"></i>Menyediakan fail…'; $('aiHalaman').innerHTML = '';
-  try { ai.kerja = await binaKerja(); } catch (e) { $('aiStatus').textContent = 'Gagal membaca fail: ' + e.message; return; }
-  if (!ai.kerja.length) { $('aiStatus').textContent = 'Tiada fail yang boleh dibaca.'; return; }
-  lukisHalaman();
-  let i = 0;
-  const pekerja = async () => { while (i < ai.kerja.length) await jalan(ai.kerja[i++]); };
-  await Promise.all([pekerja(), pekerja(), pekerja()]);
-  semak();
-});
-
-// ---------- import JSON (tanpa AI, tanpa kuota) ----------
-$('jsonFail').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  $('jsonRalat').textContent = '';
+$('bukaMohon').addEventListener('click', () => { muatMohon(); $('dlgMohon').showModal(); });
+document.querySelectorAll('[data-tutup]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+$('mohonFail').addEventListener('change', e => pilihMohon(e.target.files));
+const zonM = $('mohonZon');
+['dragenter', 'dragover'].forEach(t => zonM.addEventListener(t, e => { e.preventDefault(); zonM.classList.add('seret'); }));
+['dragleave', 'drop'].forEach(t => zonM.addEventListener(t, e => { e.preventDefault(); zonM.classList.remove('seret'); }));
+zonM.addEventListener('drop', e => pilihMohon(e.dataTransfer.files));
+const JENIS_FAIL = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', csv: 'text/csv',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel' };
+$('borangMohon').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('mohonHantar'); btn.disabled = true; $('mohonRalat').textContent = '';
+  const fail = [];
   try {
-    const { halaman, salah } = bacaJson(await f.text());
-    if (!halaman.some(h => h.slot.length)) throw new Error('Tiada slot yang sah dalam fail.' + (salah.length ? ` ${salah.length} slot ditolak (semak hari/mula/tamat/subjek).` : ''));
-    ai.json = true;
-    ai.kerja = halaman.map((h, i) => ({ label: `${f.name}${halaman.length > 1 ? ` · bahagian ${i + 1}` : ''}`, status: 'siap', hasil: h }));
-    if (salah.length) ai.kerja[0].hasil = { ...ai.kerja[0].hasil, nota: `${salah.length} slot ditolak kerana data tidak lengkap: ${salah.slice(0, 8).join(', ')}${salah.length > 8 ? '…' : ''}` };
-    $('ai1').style.display = 'none'; $('ai2').style.display = '';
-    lukisHalaman(); semak();
-  } catch (err) { $('jsonRalat').textContent = err.message; e.target.value = ''; }
-});
-$('contohJson').addEventListener('click', () => {
-  const contoh = { halaman: [{ kelas: '1 Amanah', slot: [
-    { hari: 'Isnin', mula: '07:00', tamat: '07:30', subjek: 'BM', guru: 'Nama Guru A' },
-    { hari: 'Isnin', mula: '07:30', tamat: '08:30', subjek: 'MT', guru: 'Nama Guru B', bilik: 'Makmal' },
-    { hari: 'Isnin', mula: '09:00', tamat: '09:15', subjek: 'REHAT' },
-  ] }, { kelas: '1 Bestari', slot: [
-    { hari: 'Selasa', mula: '07:00', tamat: '08:00', subjek: 'BI', guru: 'Nama Guru C' },
-  ] }] };
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(contoh, null, 2)], { type: 'application/json' }));
-  a.download = 'contoh-jadual-cikguhub.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
-
-function semak() {
-  const ok = ai.kerja.filter(k => k.status === 'siap').map(k => k.hasil);
-  ai.hasil = gabungHalaman(ok);
-  if (!ai.hasil.length) { $('aiStatus').textContent = 'AI tidak menjumpai sebarang slot jadual. Semak fail dan cuba lagi.'; return; }
-  $('ai3').style.display = '';
-  const nama = new Map();
-  for (const s of ai.hasil) if (s.guru) nama.set(s.guru, (nama.get(s.guru) || 0) + 1);
-  for (const n of nama.keys()) if (!ai.padan.has(n)) ai.padan.set(n, padanGuru(n, guru)?.id ?? '');
-  const gagal = ai.kerja.filter(k => k.status === 'gagal').length;
-  const kelasN = new Set(ai.hasil.map(s => s.kelas).filter(Boolean)).size;
-  $('aiRumus').innerHTML = `<div><b>${ai.hasil.filter(s => !rehat(s)).length}</b><span>slot</span></div><div><b>${kelasN}</b><span>kelas</span></div><div><b>${nama.size}</b><span>nama guru</span></div>`
-    + (gagal ? `<p class="ralat" style="grid-column:1/-1;margin:0">${gagal} halaman gagal dibaca — tekan "Cuba semula" di atas atau teruskan tanpanya.</p>` : '')
-    + ok.filter(h => h.nota).slice(0, 3).map(h => `<p class="jw-nota">⚠ ${esc(h.nota)}</p>`).join('');
-  const opsyen = '<option value="">— Tidak dipadankan —</option>' + guru.map(g => `<option value="${g.id}">${esc(g.nama)}</option>`).join('');
-  $('aiPadan').innerHTML = [...nama].sort((a, b) => (ai.padan.get(a[0]) ? 1 : 0) - (ai.padan.get(b[0]) ? 1 : 0) || a[0].localeCompare(b[0])).map(([n, c]) =>
-    `<label class="${ai.padan.get(n) ? '' : 'tiada'}"><span><b>${esc(n)}</b><small>${c} slot</small></span><select data-nama="${esc(n)}">${opsyen}</select></label>`).join('') || '<p class="muted">Tiada nama guru dalam jadual (mungkin jadual kelas tanpa nama guru).</p>';
-  $('aiPadan').querySelectorAll('select').forEach(sel => { sel.value = ai.padan.get(sel.dataset.nama) || ''; });
-  kiraTakPadan();
-}
-function kiraTakPadan() {
-  const n = [...ai.padan.values()].filter(v => !v).length;
-  $('bilTakPadan').textContent = n ? `(${n} belum dipadankan)` : '(semua dipadankan ✓)';
-}
-$('aiPadan').addEventListener('change', e => {
-  const n = e.target.dataset.nama; if (n == null) return;
-  ai.padan.set(n, e.target.value); e.target.closest('label').classList.toggle('tiada', !e.target.value); kiraTakPadan();
-});
-$('aiSimpan').addEventListener('click', async () => {
-  const ganti = $('aiGanti').checked;
-  if (ganti && slot.length && !confirm(`Ganti ${slot.length} slot jadual sedia ada dengan ${ai.hasil.length} slot baharu?`)) return;
-  $('aiSimpan').disabled = true; $('aiMesej').textContent = 'Menyimpan…';
-  const data = ai.hasil.map(s => ({ ...s, guru_id: s.guru ? ai.padan.get(s.guru) || null : null, guru_nama: s.guru }));
-  const { error } = await sb.rpc('simpan_jadual', { p_sekolah: sid, p_slot: data, p_ganti: ganti });
-  $('aiSimpan').disabled = false;
-  if (error) { $('aiMesej').textContent = 'Gagal simpan: ' + error.message; return; }
-  if (!ai.json) kuota.tamat();
-  $('dlgAi').close(); pilihan = null; muat();
+    for (const [i, f] of mohon.fail.entries()) {
+      btn.textContent = `Memuat naik ${i + 1}/${mohon.fail.length}…`;
+      const ext = (f.name.split('.').pop() || '').toLowerCase(), jenis = f.type || JENIS_FAIL[ext];
+      if (!Object.values(JENIS_FAIL).includes(jenis)) throw new Error(`Jenis fail tidak disokong: ${f.name}`);
+      const selamat = f.name.normalize('NFKD').replace(/[^\w.\-]+/g, '_').slice(-80);
+      const path = `${sid}/${Date.now()}-${i}-${selamat}`;
+      const { error } = await sb.storage.from('jadual-mohon').upload(path, f, { contentType: jenis, upsert: false });
+      if (error) throw new Error(`${f.name}: ${error.message}`);
+      fail.push({ path, nama: f.name, saiz: f.size, jenis });
+    }
+    btn.textContent = 'Menghantar…';
+    const { error } = await sb.from('jadual_permohonan').insert({ sekolah_id: sid, catatan: $('mohonCatatan').value.trim() || null, fail });
+    if (error) throw new Error(error.code === '23505' ? 'Sekolah anda sudah ada permohonan yang sedang diproses.' : error.message);
+    mohon.fail = []; $('mohonFail').value = ''; $('mohonNamaFail').textContent = ''; $('mohonCatatan').value = '';
+    await muatMohon();
+  } catch (err) { $('mohonRalat').textContent = 'Gagal: ' + err.message; }
+  btn.textContent = 'Hantar permohonan'; btn.disabled = !mohon.fail.length;
 });
 
 // ---------- mula ----------
@@ -398,10 +279,7 @@ $('user').style.display = 'flex';
 const av = $('avatarKecil'); av.textContent = ini(s.nama);
 if (s.gambar) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onload = () => { av.textContent = ''; av.appendChild(img); }; img.src = s.gambar; }
 $('subTajuk').textContent = sk.nama;
-if (admin) {
-  $('bukaAi').style.display = '';
-  kuota = kuotaAI({ sb, sid, jenis: 'jadual', label: 'jadual', el: $('kuotaAi'), bolehMula: ok => { bolehAi = ok; $('aiMula').disabled = !ok || !ai.fail.length; } });
-}
+if (admin) { $('bukaMohon').style.display = ''; muatMohon(); }
 pasangNavBawah({ aktif: 'jadual', keluar: async () => { await sb.auth.signOut(); location.href = 'index.html'; } });
 muat();
 </script>

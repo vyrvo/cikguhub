@@ -98,3 +98,13 @@
 .kuota-baris { margin: 12px 0 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .kuota.ok { color: #15803D; font-weight: 600; } .kuota.tunggu { color: #B45309; font-weight: 600; } .kuota.habis { color: #B91C1C; font-weight: 600; }
 .kuota-mohon { height: 34px; padding: 0 14px; border-radius: 10px; border: 0; background: #4338CA; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+/* permohonan jadual */
+.jw-mohon { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: #F5F3FF; margin: 0 0 14px; }
+.jw-mohon .ik { font-size: 22px; line-height: 1; }
+.jw-mohon b { display: block; color: #1E1B4B; }
+.jw-mohon small { display: block; color: #6B6B8A; font-size: 12.5px; margin-top: 2px; }
+.jw-mohon q { display: block; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #fff; font-size: 13px; quotes: none; }
+.jw-mohon.siap { background: #ECFDF5; } .jw-mohon.tolak { background: #FEF2F2; } .jw-mohon.proses { background: #EFF6FF; }
+.jw-catatan { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-weight: 600; font-size: 13.5px; }
+.jw-catatan textarea { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 12px; border: 1px solid #DDD6FE; resize: vertical; }

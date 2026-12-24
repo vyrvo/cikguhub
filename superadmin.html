@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/utama.css?v=15">
 <link rel="stylesheet" href="css/tempahan.css?v=1">
-<link rel="stylesheet" href="css/superadmin.css?v=2">
+<link rel="stylesheet" href="css/superadmin.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -29,10 +29,12 @@
   <div id="tolak" class="tp-kad" style="display:none"><p class="kosong">Halaman ini untuk superadmin Vyrvo sahaja.</p></div>
 
   <main id="utama" style="display:none;flex-direction:column;gap:18px">
+    <button type="button" class="sa-notis" id="notisJadual" hidden></button>
     <section class="sa-stat" id="stat"></section>
 
     <nav class="sa-tab" role="tablist" aria-label="Bahagian">
       <button type="button" role="tab" data-tab="sekolah" aria-selected="true">Sekolah pelanggan</button>
+      <button type="button" role="tab" data-tab="jadual" aria-selected="false">Permohonan jadual <span id="bilJadual"></span></button>
       <button type="button" role="tab" data-tab="mohon" aria-selected="false">Permohonan AI <span id="bilMohon"></span></button>
       <button type="button" role="tab" data-tab="katalog" aria-selected="false">Katalog app Vyrvo</button>
     </nav>
@@ -43,6 +45,10 @@
         <button type="button" class="tp-btn utama" id="tambahSekolah">+ Sekolah baharu</button>
       </div>
       <div id="senaraiSekolah"><p class="kosong">Memuatkan…</p></div>
+    </section>
+
+    <section class="tp-kad" data-panel="jadual" hidden>
+      <div id="senaraiJadual"><p class="kosong">Memuatkan…</p></div>
     </section>
 
     <section class="tp-kad" data-panel="mohon" hidden>
@@ -81,6 +87,22 @@
   </form>
 </dialog>
 
+<dialog id="dlgJadual" class="tp-dlg sa-dlg-lebar">
+  <div class="sa-dlg-atas"><div><h2>Masukkan jadual</h2><p class="muted" id="jadualUntuk" style="margin:0"></p></div><button type="button" class="tp-btn" data-tutup aria-label="Tutup">✕</button></div>
+  <div id="jd1">
+    <label class="sa-zon"><input type="file" id="jdFail" accept=".json,application/json" hidden><b>📄 Pilih fail JSON jadual</b><span class="muted">Format CikguHub: { "halaman": [ { "kelas": "1 Amanah", "slot": [ … ] } ] }</span></label>
+    <p class="ralat" id="jdRalat1" role="alert"></p>
+  </div>
+  <div id="jd2" hidden>
+    <div class="sa-jd-rumus" id="jdRumus"></div>
+    <h3 class="sa-h3">Padankan nama guru <span id="jdTakPadan"></span></h3>
+    <div class="sa-padan" id="jdPadan"></div>
+    <label class="sa-cek"><input type="checkbox" id="jdGanti" checked> Ganti semua jadual sedia ada sekolah ini</label>
+    <p class="ralat" id="jdRalat2" role="alert"></p>
+    <div class="aksi"><button type="button" class="tp-btn" id="jdSemula">← Fail lain</button><button type="button" class="tp-btn utama" id="jdSimpan">Simpan &amp; tandakan siap</button></div>
+  </div>
+</dialog>
+
 <dialog id="dlgApp" class="tp-dlg">
   <form id="borangApp">
     <h2 id="tajukApp">App katalog</h2>
@@ -100,10 +122,11 @@
 
 <script type="module">
 import { sb, sesi, logMasuk, ini, esc, safeUrl } from './js/db.js?v=10';
+import { bacaJson, gabungHalaman, padanGuru, rehat } from './js/jadual.js?v=3';
 const $ = id => document.getElementById(id);
 const tarikh = t => t ? new Date(t).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const nombor = n => Number(n || 0).toLocaleString('ms-MY');
-let sekolah = [], mohon = [], katalog = [], ubahApp = null, adminUntuk = null;
+let sekolah = [], mohon = [], katalog = [], ubahApp = null, adminUntuk = null, jmohon = [];
 
 // ---------- sekolah ----------
 function lukisSekolah() {
@@ -207,6 +230,108 @@ $('senaraiMohon').addEventListener('click', async e => {
   muatMohon(); muatSekolah();
 });
 
+// ---------- permohonan jadual ----------
+const JST = { baru: 'Baharu', proses: 'Sedang diproses', siap: 'Siap', tolak: 'Ditolak' };
+const saiz = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+function lukisJadual() {
+  const aktif = jmohon.filter(p => p.status === 'baru' || p.status === 'proses'), lain = jmohon.filter(p => !aktif.includes(p));
+  const baris = p => `<div class="sa-mohon sa-jd ${p.status}">
+      <div class="sa-mohon-ikon">🗓️</div>
+      <div class="sa-isi"><b>${esc(p.sekolah)} <span class="sa-status ${p.status}">${JST[p.status]}</span></b>
+        <span>${esc(p.pemohon || '')} · ${tarikh(p.created_at)} · jadual sedia ada: ${nombor(p.slot_ada)} slot</span>
+        ${p.catatan ? `<q>${esc(p.catatan)}</q>` : ''}${p.nota_sa ? `<small class="sa-nota">Nota Vyrvo: ${esc(p.nota_sa)}</small>` : ''}
+        <ul class="sa-fail">${p.fail.map((f, i) => `<li><button type="button" class="sa-pautan" data-unduh="${p.id}|${i}">⬇ ${esc(f.nama)}</button> <small>${saiz(f.saiz || 0)}</small></li>`).join('')}</ul></div>
+      <div class="sa-aksi">${p.status === 'baru' ? `<button type="button" class="tp-btn" data-jst="${p.id}|proses">Mula proses</button>` : ''}
+        ${aktif.includes(p) ? `<button type="button" class="tp-btn bahaya" data-jst="${p.id}|tolak">Tolak</button>` : ''}
+        <button type="button" class="tp-btn ${aktif.includes(p) ? 'utama' : ''}" data-jmasuk="${p.id}">${aktif.includes(p) ? 'Masukkan jadual' : 'Masukkan semula'}</button></div>
+    </div>`;
+  $('senaraiJadual').innerHTML = (aktif.length ? `<h3 class="sa-h3">Perlu tindakan (${aktif.length})</h3>${aktif.map(baris).join('')}` : '<p class="kosong">Tiada permohonan jadual yang perlu tindakan.</p>')
+    + (lain.length ? `<h3 class="sa-h3">Sejarah</h3>${lain.map(baris).join('')}` : '');
+  const baru = jmohon.filter(p => p.status === 'baru').length;
+  $('bilJadual').textContent = aktif.length || '';
+  $('notisJadual').hidden = !baru;
+  $('notisJadual').innerHTML = `🔔 <b>${baru} permohonan jadual baharu</b> daripada sekolah — tekan untuk lihat`;
+  document.title = (baru ? `(${baru}) ` : '') + 'Superadmin — CikguHub';
+}
+async function muatJadual() {
+  const { data, error } = await sb.rpc('sa_jadual_permohonan');
+  if (error) { $('senaraiJadual').innerHTML = `<p class="kosong">Gagal: ${esc(error.message)}</p>`; return; }
+  jmohon = data; lukisJadual();
+}
+const bukaTab = t => {
+  document.querySelectorAll('.sa-tab [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
+};
+$('notisJadual').addEventListener('click', () => bukaTab('jadual'));
+$('senaraiJadual').addEventListener('click', async e => {
+  const u = e.target.closest('[data-unduh]')?.dataset.unduh;
+  if (u) {
+    const [id, i] = u.split('|'), f = jmohon.find(p => p.id === id).fail[+i];
+    const { data, error } = await sb.storage.from('jadual-mohon').createSignedUrl(f.path, 600, { download: f.nama });
+    if (error) return alert('Gagal: ' + error.message);
+    window.open(data.signedUrl, '_blank', 'noopener'); return;
+  }
+  const st = e.target.closest('[data-jst]')?.dataset.jst;
+  if (st) {
+    const [id, status] = st.split('|'); const p = jmohon.find(x => x.id === id);
+    let nota = p.nota_sa;
+    if (status === 'tolak') { nota = prompt(`Sebab menolak permohonan ${p.sekolah} (dipaparkan kepada admin sekolah):`, ''); if (nota === null) return; }
+    const { error } = await sb.rpc('sa_jadual_status', { p_id: id, p_status: status, p_nota: nota });
+    if (error) return alert('Gagal: ' + error.message);
+    return muatJadual();
+  }
+  const m = e.target.closest('[data-jmasuk]')?.dataset.jmasuk;
+  if (m) bukaMasuk(jmohon.find(p => p.id === m));
+});
+
+// masukkan jadual daripada JSON bagi pihak sekolah
+const jd = { p: null, guru: [], hasil: [], padan: new Map() };
+function jdReset() { $('jdFail').value = ''; $('jdRalat1').textContent = ''; $('jd1').hidden = false; $('jd2').hidden = true; }
+async function bukaMasuk(p) {
+  jd.p = p; jd.padan = new Map(); jdReset();
+  $('jadualUntuk').textContent = p.sekolah; $('dlgJadual').showModal();
+  const { data, error } = await sb.rpc('sa_guru_sekolah', { p_sekolah: p.sekolah_id });
+  jd.guru = error ? [] : data;
+  if (error) $('jdRalat1').textContent = 'Gagal memuat senarai guru: ' + error.message;
+}
+$('jdSemula').addEventListener('click', jdReset);
+$('jdFail').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('jdRalat1').textContent = '';
+  try {
+    const { halaman, salah } = bacaJson(await f.text());
+    jd.hasil = gabungHalaman(halaman);
+    if (!jd.hasil.length) throw new Error('Tiada slot yang sah dalam fail.');
+    const nama = new Map();
+    for (const s of jd.hasil) if (s.guru) nama.set(s.guru, (nama.get(s.guru) || 0) + 1);
+    for (const n of nama.keys()) jd.padan.set(n, padanGuru(n, jd.guru)?.id ?? '');
+    const kelas = new Set(jd.hasil.map(s => s.kelas).filter(Boolean)).size;
+    $('jdRumus').innerHTML = `<div><b>${jd.hasil.filter(s => !rehat(s)).length}</b><span>slot</span></div><div><b>${kelas}</b><span>kelas</span></div><div><b>${nama.size}</b><span>nama guru</span></div><div><b>${jd.guru.length}</b><span>guru dalam sistem</span></div>`
+      + (salah.length ? `<p class="ralat" style="grid-column:1/-1;margin:0">${salah.length} slot ditolak (data tidak lengkap): ${esc(salah.slice(0, 8).join(', '))}${salah.length > 8 ? '…' : ''}</p>` : '')
+      + (!jd.guru.length ? '<p class="ralat" style="grid-column:1/-1;margin:0">Sekolah ini belum ada senarai guru — jadual akan disimpan tanpa padanan guru (guru tidak nampak "jadual saya").</p>' : '');
+    const opsyen = '<option value="">— Tidak dipadankan —</option>' + jd.guru.map(g => `<option value="${g.id}">${esc(g.nama)}</option>`).join('');
+    $('jdPadan').innerHTML = [...nama].sort((a, b) => (jd.padan.get(a[0]) ? 1 : 0) - (jd.padan.get(b[0]) ? 1 : 0) || a[0].localeCompare(b[0])).map(([n, c]) =>
+      `<label class="${jd.padan.get(n) ? '' : 'tiada'}"><span><b>${esc(n)}</b><small>${c} slot</small></span><select data-nama="${esc(n)}">${opsyen}</select></label>`).join('') || '<p class="muted">Tiada nama guru dalam jadual.</p>';
+    $('jdPadan').querySelectorAll('select').forEach(sel => { sel.value = jd.padan.get(sel.dataset.nama) || ''; });
+    jdKira(); $('jd1').hidden = true; $('jd2').hidden = false; $('jdRalat2').textContent = '';
+  } catch (err) { $('jdRalat1').textContent = err.message; e.target.value = ''; }
+});
+function jdKira() { const n = [...jd.padan.values()].filter(v => !v).length; $('jdTakPadan').textContent = n ? `(${n} belum dipadankan)` : '(semua dipadankan ✓)'; }
+$('jdPadan').addEventListener('change', e => {
+  const n = e.target.dataset.nama; if (n == null) return;
+  jd.padan.set(n, e.target.value); e.target.closest('label').classList.toggle('tiada', !e.target.value); jdKira();
+});
+$('jdSimpan').addEventListener('click', async () => {
+  const ganti = $('jdGanti').checked, p = jd.p;
+  if (ganti && p.slot_ada && !confirm(`Ganti ${p.slot_ada} slot jadual sedia ada ${p.sekolah} dengan ${jd.hasil.length} slot baharu?`)) return;
+  $('jdSimpan').disabled = true; $('jdRalat2').textContent = 'Menyimpan…';
+  const data = jd.hasil.map(s => ({ ...s, guru_id: s.guru ? jd.padan.get(s.guru) || null : null, guru_nama: s.guru }));
+  const { data: n, error } = await sb.rpc('sa_simpan_jadual', { p_sekolah: p.sekolah_id, p_slot: data, p_ganti: ganti, p_permohonan: p.id });
+  $('jdSimpan').disabled = false;
+  if (error) { $('jdRalat2').textContent = 'Gagal simpan: ' + error.message; return; }
+  $('dlgJadual').close(); alert(`${n} slot jadual disimpan untuk ${p.sekolah}. Permohonan ditandakan siap.`); muatJadual();
+});
+
 // ---------- katalog ----------
 function lukisKatalog() {
   $('senaraiKatalog').innerHTML = katalog.map(a => `<div class="sa-app${a.aktif ? '' : ' mati'}">
@@ -240,9 +365,7 @@ $('borangApp').addEventListener('submit', async e => {
 // ---------- umum ----------
 document.querySelectorAll('[data-tutup]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 document.querySelector('.sa-tab').addEventListener('click', e => {
-  const t = e.target.closest('[data-tab]')?.dataset.tab; if (!t) return;
-  document.querySelectorAll('.sa-tab [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-  document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
+  const t = e.target.closest('[data-tab]')?.dataset.tab; if (t) bukaTab(t);
 });
 
 const s = await sesi().catch(e => { console.error(e); return null; });
@@ -252,7 +375,8 @@ $('keluar').addEventListener('click', async () => { await sb.auth.signOut(); loc
 const { data: sa } = await sb.rpc('saya_superadmin');
 if (!sa) { $('tolak').style.display = ''; throw 0; }
 $('utama').style.display = 'flex';
-muatSekolah(); muatMohon(); muatKatalog();
+muatSekolah(); muatMohon(); muatKatalog(); muatJadual();
+setInterval(() => { if (!document.hidden) muatJadual(); }, 60000);
 </script>
 </body>
 </html>
