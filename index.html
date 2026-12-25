@@ -9,8 +9,7 @@
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/navbawah.css?v=1">
-<link rel="stylesheet" href="css/utama.css?v=16">
-<script src="js/gerak.js?v=1" defer></script>
+<link rel="stylesheet" href="css/utama.css?v=17">
 </head>
 <body>
 <div class="wrap">
@@ -32,7 +31,7 @@
     </div>
   </header>
 
-  <section class="hero">
+  <section class="hero memuat" id="hero">
     <div class="sambut">
       <div class="sambut-teks">
         <div class="sambut-atas">
@@ -379,8 +378,35 @@ $('senaraiTajuk').addEventListener('click', e => { if (e.target.id === 'kalReset
 
 
 // ---------- mula (di hujung supaya semua fungsi & pemboleh ubah di atas sudah sedia) ----------
-const s = await sesi().catch(e => { console.error(e); return null; });
+// Paparan segera: sesi tempatan (tanpa rangkaian) + cache paparan terakhir, supaya tiada kelipan "Log masuk"
+const CACHE = 'cikguhub_utama_v1';
+const { data: { session: sesiTempatan } } = await sb.auth.getSession().catch(() => ({ data: {} }));
+let cache = null;
+try { cache = JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch {}
+if (cache && cache.uid !== sesiTempatan?.user?.id) cache = null;
+const siapHero = () => $('hero').classList.remove('memuat');
+if (cache) {
+  $('namaHero').textContent = cache.nama.split(/\s+(bin|binti|bt|b\.)\s+/i)[0];
+  avatar($('avatarKecil'), cache.nama, cache.gambar); $('user').style.display = 'flex';
+  if (cache.sekolah) {
+    $('pilSekolah').style.display = 'inline-flex'; $('namaSekolah').textContent = cache.sekolah.nama;
+    if (cache.sekolah.logo_url) { const l = $('logoSekolah'); l.onload = () => { l.hidden = false; $('ikonSekolah').style.display = 'none'; }; l.src = cache.sekolah.logo_url; }
+  }
+  if (cache.peranan === 'admin') { $('cta').textContent = 'Buka panel admin →'; $('cta').href = 'admin.html'; } else $('cta').style.display = 'none';
+  if (cache.k) { $('bilMurid').textContent = cache.k.murid; $('bilGuru').textContent = cache.k.guru; $('bilApp').textContent = cache.k.app; }
+  if (cache.sumber != null) $('bilSumber').textContent = cache.sumber;
+  if (cache.tag) $('tag').innerHTML = cache.tag;
+  if (cache.apps) { apps = cache.apps; render(); }
+  siapHero();
+}
+const simpanCache = v => { try { localStorage.setItem(CACHE, JSON.stringify(v)); } catch {} };
+
+const s = sesiTempatan ? await sesi().catch(e => { console.error(e); return null; }) : null;
+siapHero();
 if (!s) {
+  try { localStorage.removeItem(CACHE); } catch {}
+  $('user').style.display = 'none'; $('pilSekolah').style.display = 'none'; $('cta').style.display = '';
+  $('cta').textContent = 'Log masuk dengan Google'; $('cta').href = '#'; $('namaHero').textContent = 'Cikgu'; $('tag').innerHTML = '';
   $('cta').addEventListener('click', e => { e.preventDefault(); logMasuk(); });
   render();
 } else {
@@ -394,6 +420,7 @@ if (!s) {
   if (!s.sekolah) {
     $('subHero').textContent = 'Akaun anda belum didaftarkan ke mana-mana sekolah. Minta admin sekolah tambah emel anda.';
     $('cta').style.display = 'none';
+    $('pilSekolah').style.display = 'none'; apps = []; try { localStorage.removeItem(CACHE); } catch {}
     render();
   } else {
     $('pilSekolah').style.display = 'inline-flex';
@@ -413,6 +440,8 @@ if (!s) {
     if (!rs.error) $('bilSumber').textContent = rs.count ?? 0;
     $('tag').innerHTML = [s.peranan === 'admin' ? 'Admin sekolah' : 'Guru', ...(rk.data ?? []).map(x => 'Guru kelas ' + x.nama)].map(t => `<span>${esc(t)}</span>`).join('');
     apps = list; render();
+    simpanCache({ uid: s.user.id, nama: s.nama, gambar: s.gambar, peranan: s.peranan,
+      sekolah: { id: sid, nama: s.sekolah.nama, logo_url: s.sekolah.logo_url }, k, sumber: rs.error ? null : rs.count ?? 0, tag: $('tag').innerHTML, apps: list });
   }
 }
 </script>

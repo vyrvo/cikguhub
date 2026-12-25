@@ -194,3 +194,6 @@ a.kal-item:hover b { color: #0F766E; }
   .app h3 { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .app { transition: none; } .app:hover { transform: none; } }
+
+/* elak kelipan "Log masuk" sementara sesi dimuatkan */
+.hero.memuat #cta, .hero.memuat #namaHero, .hero.memuat #subHero { visibility: hidden; }
