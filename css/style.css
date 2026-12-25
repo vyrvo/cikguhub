@@ -210,8 +210,8 @@ dialog input:focus, dialog select:focus, dialog textarea:focus { border-color: v
 
 /* muncul perlahan */
 @keyframes naik { from { opacity: 0; transform: translateY(8px); } }
-.sapa, .stat-row, .main > *, .wrap > section { animation: naik .5s ease both; }
-.stat-row { animation-delay: .05s; } .wrap > section:nth-of-type(2) { animation-delay: .1s; }
+.sapa, .stat-row, .main > *, .wrap > section { animation: naik .28s cubic-bezier(.2,.8,.2,1) both; }
+.stat-row { animation-delay: .03s; } .wrap > section:nth-of-type(2) { animation-delay: .06s; }
 
 @media (min-width: 901px) { .side { position: sticky; top: 16px; min-height: calc(100vh - 32px); } }
 
