@@ -12,7 +12,6 @@
 <link rel="stylesheet" href="css/utama.css?v=15">
 <link rel="stylesheet" href="css/tempahan.css?v=1">
 <link rel="stylesheet" href="css/jadual.css?v=4">
-<script src="js/gerak.js?v=1" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -189,9 +188,21 @@ $('papar').addEventListener('click', e => { const h = e.target.closest('[data-h]
 telefon.addEventListener('change', papar);
 
 async function muat() {
+  // Supabase pulangkan maksimum 1000 baris setiap permintaan → ambil berhalaman
+  const semuaJadual = async () => {
+    const out = [];
+    for (let dari = 0; dari < 20000; dari += 1000) {
+      const { data, error } = await sb.from('jadual').select('id, hari, mula, tamat, subjek, kelas, guru_id, guru_nama, bilik')
+        .eq('sekolah_id', sid).order('hari').order('mula').order('id').range(dari, dari + 999);
+      if (error) { console.error(error); break; }
+      out.push(...data);
+      if (data.length < 1000) break;
+    }
+    return { data: out };
+  };
   const [rg, rj] = await Promise.all([
     sb.from('guru').select('id, nama, user_id').eq('sekolah_id', sid).order('nama'),
-    sb.from('jadual').select('hari, mula, tamat, subjek, kelas, guru_id, guru_nama, bilik').eq('sekolah_id', sid).order('hari').order('mula').limit(6000)
+    semuaJadual()
   ]);
   guru = rg.data ?? []; slot = (rj.data ?? []).map(s => ({ ...s, mula: jm(s.mula), tamat: jm(s.tamat) }));
   kelasSemua = [...new Set(slot.map(s => s.kelas).filter(Boolean))].sort(susunKelas);
