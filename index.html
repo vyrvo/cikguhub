@@ -179,8 +179,7 @@ const WARNA_LUAR = [
 const PERCUMA = [
   { nama: 'Jadual Waktu', url: 'jadual.html', desc: 'Jadual anda, guru lain & setiap kelas', g: 'linear-gradient(135deg,#6366F1,#4338CA)', s: 'rgba(67,56,202,.8)', ikon: 'M3 4h18v17H3zM3 9h18M8 2v4M16 2v4M8 13h3M13 13h3M8 17h3' },
   { nama: 'Tempahan Bilik', url: 'tempahan.html', desc: 'Tempah makmal, dewan & bilik khas', g: 'linear-gradient(135deg,#14B8A6,#0F766E)', s: 'rgba(15,118,110,.8)', ikon: 'M3 21V8l9-5 9 5v13M9 21v-6h6v6M3 21h18' },
-  { nama: 'Jana OPR', url: 'opr.html', desc: 'Laporan program satu muka surat', g: 'linear-gradient(135deg,#F97316,#C2410C)', s: 'rgba(194,65,12,.8)', ikon: 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5' },
-  { nama: 'Substitution', url: 'substitution.html', desc: 'Jadual guru ganti harian', g: 'linear-gradient(135deg,#0EA5E9,#075985)', s: 'rgba(7,89,133,.8)', ikon: 'M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20v-1a5 5 0 0 1 5-5h2M15 13h7M19 10l3 3-3 3M22 19h-7M18 16l-3 3 3 3' }
+  { nama: 'Jana OPR', url: 'opr.html', desc: 'Laporan program satu muka surat', g: 'linear-gradient(135deg,#F97316,#C2410C)', s: 'rgba(194,65,12,.8)', ikon: 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5' }
 ];
 
 const KATA = [
@@ -293,17 +292,6 @@ async function ringkasJadual(s) {
   const mn = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
   const x = data.find(j => mn(j.tamat) > m);
   PERCUMA[0].ringkas = x ? `${mn(x.mula) <= m ? 'Sekarang' : 'Seterusnya'}: ${x.subjek}${x.kelas ? ' ' + x.kelas : ''} · ${x.mula.slice(0, 5)}` : `${data.length} waktu hari ini · selesai`;
-  render($('cari').value);
-}
-
-// ---------- ringkasan kad Substitution: tugas ganti pengguna hari ini ----------
-async function ringkasGanti(s) {
-  if (!s.sekolah) return;
-  const d = new Date(), t = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const { data } = await sb.from('ganti_rekod').select('data').eq('sekolah_id', s.sekolah.id).eq('tarikh', t).maybeSingle();
-  if (!data) return;
-  const saya = data.data.items.filter(i => i.kind === 'ganti' && i.relief === s.nama);
-  PERCUMA.find(p => p.url === 'substitution.html').ringkas = saya.length ? 'Anda ganti: ' + saya.map(i => `${i.class} ${i.start}`).join(', ') : 'Jadual hari ini sudah ada';
   render($('cari').value);
 }
 
@@ -426,7 +414,6 @@ if (!s) {
   $('user').style.display = 'flex';
   pasangNavBawah({ aktif: 'utama', keluar: logKeluar });
   ringkasJadual(s);
-  ringkasGanti(s);
   sayaIdAvatar = s.user.id; mulaAvatar();
   $('namaHero').textContent = s.nama.split(/\s+(bin|binti|bt|b\.)\s+/i)[0];
   avatar($('avatarKecil'), s.nama, s.gambar);
