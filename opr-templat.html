@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Templat OPR — CikguHub</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#C2410C">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Merriweather:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/navbawah.css?v=1">
+<link rel="stylesheet" href="css/utama.css?v=5">
+<link rel="stylesheet" href="css/tempahan.css?v=1">
+<link rel="stylesheet" href="css/opr.css?v=1">
+<script src="js/gerak.js?v=1" defer></script>
+</head>
+<body class="op">
+<div class="wrap">
+  <header class="hd">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#6D28D9"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#A78BFA"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a class="balik" href="opr.html">← Jana OPR</a>
+    <div class="user" id="user" style="display:none;margin-left:auto"><span class="avatar" id="avatarKecil" aria-hidden="true"></span></div>
+  </header>
+
+  <section class="tp-hero">
+    <div class="tp-tajuk"><span class="tp-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5"/></svg></span><div><h1>Templat &amp; unit OPR</h1><p id="subTajuk">Untuk admin sekolah</p></div></div>
+    <div class="tp-nav" role="tablist" aria-label="Menu admin OPR">
+      <button type="button" class="tp-btn" role="tab" id="tabTemplat" aria-selected="true" aria-controls="templat">Templat</button>
+      <button type="button" class="tp-btn" role="tab" id="tabUnit" aria-selected="false" aria-controls="unit">Senarai unit</button>
+    </div>
+  </section>
+  <p class="tp-notis" id="notis" role="status" hidden></p>
+
+  <section class="tp-kad" id="templat" role="tabpanel" aria-labelledby="tabTemplat">
+    <div class="tajuk"><h2>Templat sekolah</h2><button type="button" class="tp-btn op-utama" id="baharu" disabled>+ Templat baharu</button></div>
+    <div class="tm-senarai" id="senarai"><p class="kosong">Memuatkan…</p></div>
+  </section>
+
+  <div id="susun" hidden>
+    <section class="tp-kad" style="margin-bottom:20px">
+      <div class="tm-bar">
+        <label class="op-med nama">Nama templat<input id="nama" maxlength="60"></label>
+        <label class="op-med">Utama<input type="color" id="wUtama"></label>
+        <label class="op-med">Aksen<input type="color" id="wAksen"></label>
+        <label class="op-med">Halaman<input type="color" id="wLatar"></label>
+        <label class="op-med">Fon<select id="fon"></select></label>
+        <button type="button" class="tp-btn" id="latar">Gambar latar</button><input type="file" id="failLatar" accept="image/*" hidden>
+        <button type="button" class="tp-btn" id="buangLatar" hidden>Buang latar</button>
+      </div>
+      <div class="tm-bar">
+        <label class="op-med">Tambah unsur<select id="tambah"></select></label>
+        <button type="button" class="tp-btn" id="undur" disabled>Undur</button>
+        <button type="button" class="tp-btn" id="semula" disabled>Buat semula</button>
+        <span style="flex:1"></span>
+        <button type="button" class="tp-btn" id="tutup">Tutup</button>
+        <button type="button" class="tp-btn op-utama" id="simpan">Simpan templat</button>
+      </div>
+      <p class="op-ralat" id="ralat" role="alert"></p>
+    </section>
+    <div class="tm-susun">
+      <div class="tp-kad"><div class="pentas" id="pentas"><canvas id="kanvas" aria-hidden="true"></canvas></div><p class="op-amaran" id="tiada" hidden></p></div>
+      <aside class="tp-kad tm-sisi" id="sisi"></aside>
+    </div>
+  </div>
+
+  <section class="tp-kad" id="unit" role="tabpanel" aria-labelledby="tabUnit" hidden>
+    <div class="tajuk"><h2>Senarai unit</h2><button type="button" class="tp-btn op-utama" id="simpanUnit">Simpan senarai</button></div>
+    <p class="op-nota">Guru memilih unit, subunit dan kategori ini dalam borang OPR. Taip satu kategori pada setiap baris. Rekod lama tidak berubah.</p>
+    <div id="senaraiUnit" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="tp-btn" id="tambahUnit">+ Unit</button><button type="button" class="tp-btn" id="pulihUnit">Guna senarai lalai</button></div>
+  </section>
+
+  <footer>CikguHub · by Vyrvo · Aplikasi percuma</footer>
+</div>
+
+<dialog id="dlgMula" class="tp-dlg" style="max-width:640px" aria-labelledby="mulaTajuk">
+  <h2 id="mulaTajuk">Mula dengan susunan mana?</h2>
+  <div class="tm-senarai" id="mula" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:16px 0"></div>
+  <div class="aksi"><button type="button" class="tp-btn" id="tutupMula">Batal</button></div>
+</dialog>
+<script type="module" src="js/opr-templat.js?v=1"></script>
+</body>
+</html>
