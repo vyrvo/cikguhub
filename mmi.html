@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMI — CikguHub</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#86198F">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/navbawah.css?v=1">
+<link rel="stylesheet" href="css/utama.css?v=5">
+<link rel="stylesheet" href="css/tempahan.css?v=1">
+<link rel="stylesheet" href="css/substitution.css?v=1">
+<link rel="stylesheet" href="css/mmi.css?v=1">
+<script src="js/gerak.js?v=1" defer></script>
+</head>
+<body class="sb mmi">
+<div class="wrap">
+  <header class="hd">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#6D28D9"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#A78BFA"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a class="balik" href="index.html">← Utama</a>
+    <div class="user" id="user" style="display:none;margin-left:auto"><span class="avatar" id="avatarKecil" aria-hidden="true"></span></div>
+  </header>
+
+  <section class="tp-hero">
+    <div class="tp-tajuk"><span class="tp-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg></span><div><h1>MMI</h1><p>Melindungi Masa Instruksional</p></div></div>
+    <div class="tp-nav" role="tablist" aria-label="Menu MMI">
+      <button type="button" class="tp-btn" role="tab" data-tab="hari" aria-selected="true">Hari ini</button>
+      <button type="button" class="tp-btn" role="tab" data-tab="laporan" aria-selected="false">Laporan</button>
+      <button type="button" class="tp-btn" role="tab" data-tab="kod" aria-selected="false" hidden>QR &amp; NFC</button>
+      <button type="button" class="tp-btn" role="tab" data-tab="tetapan" aria-selected="false" hidden>Tetapan</button>
+      <button type="button" class="tp-btn" role="tab" data-tab="panduan" aria-selected="false">Panduan</button>
+    </div>
+  </section>
+  <section class="tp-kad tak-cetak" id="hasil" aria-live="polite" hidden></section>
+  <section class="tp-kad tak-cetak" id="memuat"><p class="kosong">Memuatkan…</p></section>
+
+  <div id="hari" class="sb-lajur" hidden>
+    <section class="tp-kad mm-imbas">
+      <div><h2 id="ajakan">Imbas sebaik masuk kelas</h2><p class="sb-nota">Imbas kod QR di kelas, atau sentuhkan telefon pada tag NFC.</p></div>
+      <button type="button" class="tp-btn isi besar" id="btnImbas">Imbas QR</button>
+    </section>
+    <section class="tp-kad"><div class="tajuk"><h2>Kelas saya hari ini</h2><span id="tarikhHari"></span></div><div class="mm-senarai" id="senaraiHari"></div></section>
+    <section class="tp-kad" id="kadLain" hidden><div class="tajuk"><h2>Rekod lain hari ini</h2></div><div class="mm-senarai" id="senaraiLain"></div></section>
+  </div>
+
+  <section class="tp-kad" id="laporan" hidden>
+    <div class="sb-baris tak-cetak">
+      <span class="sb-seg" id="paparan" hidden><button type="button" data-p="kelas" class="on">Kelas</button><button type="button" data-p="guru">Guru</button><button type="button" data-p="rumusan">Rumusan</button></span>
+      <label class="sb-med besar" id="pilihW"><span id="pilihLabel">Kelas</span><select id="pilih"></select></label>
+      <label class="sb-med">Minggu yang ada tarikh<input type="date" id="minggu"></label>
+      <div class="sb-alat"><button type="button" class="tp-btn" id="mgSebelum" aria-label="Minggu sebelumnya">‹</button><button type="button" class="tp-btn" id="mgSelepas" aria-label="Minggu selepasnya">›</button><button type="button" class="tp-btn" id="btnCetak">Cetak</button><button type="button" class="tp-btn" id="btnCetakSemua" hidden>Cetak semua kelas</button></div>
+    </div>
+    <div id="isiLaporan"></div>
+    <div class="petunjuk mm-petunjuk"><span><i class="k-ya"></i>✓ Direkod</span><span><i class="k-lewat"></i>Isi lewat</span><span><i class="k-tidak"></i>✕ Tidak direkod</span><span><i class="k-belum"></i>Belum bermula</span><span><i class="k-lain"></i>Guru tiada, program atau dilepaskan</span></div>
+  </section>
+
+  <section class="tp-kad" id="kod" hidden>
+    <div class="tajuk tak-cetak"><h2>Kod setiap kelas dan bilik</h2></div>
+    <p class="sb-nota tak-cetak">QR dan tag NFC bagi satu kelas membuka pautan yang sama. Jangan kongsi pautan ini kepada guru, supaya kod hanya boleh dibuka di kelas.</p>
+    <div class="sb-baris tak-cetak"><label class="sb-med kecil">Papar<select id="kodTapis"><option value="">Semua</option><option value="kelas">Kelas</option><option value="lokasi">Bilik dan lokasi</option></select></label>
+      <label class="sb-med besar">Lokasi tambahan<input id="lokNama" maxlength="80" placeholder="cth. Padang"></label><button type="button" class="tp-btn" id="lokTambah">Tambah lokasi</button><button type="button" class="tp-btn isi" id="kodCetak">Cetak QR</button></div>
+    <label class="sb-pilih tak-cetak"><input type="checkbox" id="kodRuang"><span>Sediakan bulatan untuk tag NFC pada kad QR</span></label>
+    <label class="sb-pilih tak-cetak" id="kunciW"><input type="checkbox" id="kodKunci"><span>Kunci tag NFC selepas ditulis<small>Tag tidak boleh ditulis semula buat selama-lamanya. Uji tag dahulu sebelum mengunci.</small></span></label>
+    <p class="sb-info kuning tak-cetak" id="nfcTiada" hidden>Pelayar ini tidak boleh menulis tag NFC. Buka halaman ini dalam Chrome pada telefon Android yang ada NFC, atau salin pautan NFC ke aplikasi seperti NFC Tools.</p>
+    <div class="mm-kod tak-cetak" id="senaraiKod"></div>
+    <div class="mm-kad-cetak" id="cetakKod"></div>
+  </section>
+
+  <div class="sb-lajur" id="tetapan" hidden>
+    <section class="tp-kad"><div class="tajuk"><h2>Kawasan sekolah (GPS)</h2></div>
+      <p class="sb-nota">Lokasi dibaca sekali semasa guru mengimbas. Yang disimpan hanyalah dalam atau luar kawasan dan anggaran jarak. Koordinat guru tidak disimpan. Imbasan di luar kawasan tetap direkod, tetapi ditanda.</p>
+      <label class="sb-pilih"><input type="checkbox" id="gps"><span>Semak lokasi semasa mengimbas</span></label>
+      <div class="sb-baris"><label class="sb-med">Latitud<input id="lat" inputmode="decimal" placeholder="4.39950"></label><label class="sb-med">Longitud<input id="lng" inputmode="decimal" placeholder="113.99140"></label><label class="sb-med kecil">Jejari (meter)<input id="jejari" type="number" min="30" max="2000" step="10"></label><button type="button" class="tp-btn" id="lokasiSaya">Guna lokasi saya sekarang</button></div>
+      <p class="sb-nota" id="lokasiNota" role="status">Berdiri di tengah kawasan sekolah, kemudian tekan butang itu.</p></section>
+    <section class="tp-kad"><div class="tajuk"><h2>Peraturan imbasan</h2></div>
+      <div class="sb-baris"><label class="sb-med kecil">Boleh imbas awal (minit)<input id="awal" type="number" min="0" max="60"></label></div>
+      <label class="sb-pilih"><input type="checkbox" id="qrLama"><span>Terima kod QR lama ICT HUB<small>Kod lama boleh disalin dengan mudah. Tutup pilihan ini selepas QR baharu ditampal.</small></span></label>
+      <div><button type="button" class="tp-btn isi" id="simpanTetapan">Simpan tetapan</button></div></section>
+    <section class="tp-kad"><div class="tajuk"><h2>Siapa boleh melihat laporan semua guru</h2></div>
+      <p class="sb-nota">Admin sentiasa boleh melihat. Guru lain hanya nampak rekod sendiri.</p><div class="sb-nama" id="namaPantau"></div></section>
+  </div>
+
+  <section class="tp-kad" id="panduan" hidden><div class="tajuk"><h2>Panduan</h2></div><div class="panduan">
+    <details class="lipat" open><summary>Merekod kehadiran di kelas</summary><div class="dalam"><ol><li>Imbas kod QR di kelas dengan butang QR CikguHub atau kamera telefon.</li><li>Jika ada tag NFC, sentuhkan belakang telefon pada tag dan buka pautan yang muncul.</li><li>Tunggu tanda <b>Direkod</b>. Untuk masa bersambung dengan kelas dan subjek yang sama, sekali imbas sudah cukup.</li></ol></div></details>
+    <details class="lipat"><summary>Telefon yang menyokong NFC</summary><div class="dalam"><ul><li>iPhone XS, XR dan ke atas membaca tag semasa skrin menyala.</li><li>Android perlu ada NFC, dan NFC dihidupkan dalam tetapan telefon.</li><li>Telefon tanpa NFC boleh menggunakan QR.</li></ul></div></details>
+    <details class="lipat"><summary>Terlupa mengimbas</summary><div class="dalam"><p>Tekan <b>Isi lewat</b> di sebelah kelas itu pada hari yang sama. Rekod ditanda sebagai isi lewat dalam laporan. Selepas hari itu, rekod tidak boleh diisi lagi.</p></div></details>
+    <details class="lipat"><summary>Teach-in dan luar jadual</summary><div class="dalam"><p>Tugas teach-in daripada Substitution masuk sendiri ke dalam senarai anda selepas rekodnya disimpan. Jika kelas itu tiada dalam jadual anda, tulis catatan dan rekod sebagai luar jadual.</p></div></details>
+    <details class="lipat"><summary>Lokasi dan privasi</summary><div class="dalam"><p>Jika sekolah menghidupkan semakan lokasi, telefon meminta kebenaran semasa anda mengimbas. Lokasi dibaca sekali sahaja. CikguHub menyimpan sama ada anda di dalam kawasan sekolah dan anggaran jarak, bukan koordinat anda. Jika lokasi tidak dibenarkan, imbasan tetap direkod dengan tanda <b>lokasi tidak disahkan</b>.</p></div></details>
+    <details class="lipat"><summary>Untuk admin</summary><div class="dalam"><ol><li>Dalam <b>Tetapan</b>, tetapkan lokasi sekolah dan pilih siapa boleh melihat laporan.</li><li>Dalam <b>QR &amp; NFC</b>, cetak kod dan tampal di setiap kelas.</li><li>Untuk NFC, guna tag NTAG213. Cuba di dua atau tiga kelas dahulu. Untuk permukaan logam, guna tag khas anti-logam.</li><li>Jika pautan sesuatu kelas tersebar, tekan <b>Tukar kod</b>, cetak QR baharu dan tulis semula tag kelas itu.</li></ol></div></details>
+  </div></section>
+
+  <footer>CikguHub · by Vyrvo · Aplikasi percuma</footer>
+</div>
+<div class="sb-mesej" id="mesej" role="status"></div>
+<script type="module" src="js/mmi.js?v=1"></script>
+</body>
+</html>

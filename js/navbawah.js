@@ -13,6 +13,14 @@ const IKON = {
 };
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
+// Kod MMI dalam QR: pautan mmi.html?k=… (baharu) atau teks ICTHUB:KELAS:4A (QR lama). Pulang kod atau null.
+export function kodMMI(teks) {
+  teks = String(teks).trim();
+  if (/^ICTHUB:(KELAS|BILIK):./.test(teks)) return teks;
+  try { const u = new URL(teks); if (u.origin === location.origin && /^\/mmi(\.html)?$/.test(u.pathname)) return u.searchParams.get('k'); } catch {}
+  return null;
+}
+
 const pengendali = [];
 export const daftarQR = fn => pengendali.push(fn);
 
@@ -41,6 +49,8 @@ export function pasangNavBawah({ aktif = 'utama', keluar } = {}) {
 
 function kendalikanQR(teks) {
   for (const fn of pengendali) { try { if (fn(teks)) return; } catch (e) { console.error(e); } }
+  const mmi = kodMMI(teks);
+  if (mmi) { location.href = 'mmi.html?k=' + encodeURIComponent(mmi); return; }
   // lalai: pautan web → tanya sebelum buka; lain-lain → papar teks
   if (/^https?:\/\//i.test(teks)) {
     let host = teks; try { host = new URL(teks).host; } catch {}
