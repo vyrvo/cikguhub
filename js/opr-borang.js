@@ -1,7 +1,7 @@
 // Jana OPR — borang guru, rekod, PDF dan Google Drive
 import { sb, sesi, logMasuk, ini, esc } from './db.js?v=10';
 import { pasangNavBawah } from './navbawah.js?v=2';
-import { UNIT_LALAI, PERMULAAN, adaMedan, lukis, binaPdf, kecilkan, muatNaik, imejStorage, imejLogo, muatFon, tarikhPanjang } from './opr.js?v=1';
+import { UNIT_LALAI, PERMULAAN, adaMedan, lukis, binaPdf, kecilkan, muatNaik, imejStorage, imejLogo, muatFon, tarikhPanjang } from './opr.js?v=2';
 const $ = id => document.getElementById(id), f = $('borang').elements;
 const SENDIRI = '__sendiri__', TEKS = ['tajuk', 'tempat', 'anjuran', 'sasaran', 'disediakan_oleh', 'objektif', 'aktiviti', 'impak'];
 
@@ -17,12 +17,13 @@ const beritahu = (t, ralat) => { const n = $('notis'); n.hidden = !t; n.textCont
 
 // ---------- asas: unit + templat ----------
 const [ru, rt, logo] = await Promise.all([
-  sb.from('opr_tetapan').select('unit').eq('sekolah_id', sid).maybeSingle(),
+  sb.from('opr_tetapan').select('unit, pengesah').eq('sekolah_id', sid).maybeSingle(),
   sb.from('opr_templat').select('id, nama, reka, lalai').eq('sekolah_id', sid).eq('aktif', true).order('lalai', { ascending: false }).order('nama'),
   imejLogo(s.sekolah.logo_url)
 ]);
 if (ru.error || rt.error) beritahu('Tetapan OPR sekolah gagal dimuatkan. Muat semula halaman ini.', true);
 const UNIT = ru.data?.unit?.length ? ru.data.unit : UNIT_LALAI;
+const PENGESAH = ru.data?.pengesah ?? null, ttdPengesah = await imejStorage(PENGESAH?.ttd);
 const TEMPLAT = rt.data?.length ? rt.data : ['kemas', 'lajur'].map(k => ({ id: k, nama: PERMULAAN[k].nama, reka: PERMULAAN[k].reka(), bawaan: true }));
 f.templat.innerHTML = TEMPLAT.map(t => `<option value="${esc(t.id)}">${esc(t.nama)}</option>`).join('');
 $('ruangTemplat').hidden = TEMPLAT.length < 2;
@@ -101,11 +102,11 @@ let jeda;
 const pratonton = () => { $('ralat').textContent = ''; clearTimeout(jeda); jeda = setTimeout(lukisPra, 200); };
 async function lukisPra() {
   const r = rekaKini(); await muatFon(r.fon);
-  const latar = await imejStorage(r.latar?.gambar);
+  const latar = await imejStorage(r.latar?.gambar), pengesah = ubah ? ubah.pengesah : PENGESAH;
   if (r !== rekaKini()) return;
   $('ruangCadangan').hidden = !perluCadangan(); f.cadangan.required = perluCadangan();
-  const l = lukis($('pratonton'), r, { data: kumpul(), sekolah: s.sekolah.nama, lebar: 1000, ruang: true,
-    imej: { logo, latar, gambar1: foto[1]?.imej ?? imejLama.gambar1, gambar2: foto[2]?.imej ?? imejLama.gambar2, tandatangan: adaTtd ? kt : imejLama.tandatangan } });
+  const l = lukis($('pratonton'), r, { data: { ...kumpul(), pengesah }, sekolah: s.sekolah.nama, lebar: 1000, ruang: true,
+    imej: { logo, latar, gambar1: foto[1]?.imej ?? imejLama.gambar1, gambar2: foto[2]?.imej ?? imejLama.gambar2, tandatangan: adaTtd ? kt : imejLama.tandatangan, ttd_pengesah: ubah ? imejLama.ttd_pengesah : ttdPengesah } });
   $('lebih').hidden = !l.length; $('lebih').textContent = l.length ? `Teks terlalu panjang untuk ruang templat dan akan terpotong: ${l.join(', ')}.` : '';
 }
 f.tarikh.addEventListener('change', () => { const t = +f.tarikh.value.slice(0, 4); if (t >= 2020 && t <= 2100) f.tahun.value = t; });
@@ -132,9 +133,9 @@ async function mulaUbah(r) {
   $('modUbah').hidden = false; $('modUbah').textContent = `Anda sedang mengubah OPR "${r.tajuk}". Gambar dan tandatangan lama kekal jika tidak diganti.`;
   $('hantar').textContent = 'Simpan perubahan'; $('kosongkan').textContent = 'Batal ubah'; $('notaTtd').textContent = 'Biarkan kosong untuk mengekalkan tandatangan lama.';
   tab('jana'); scrollTo({ top: 0, behavior: 'smooth' });
-  const [a, b, c] = await Promise.all([r.gambar1, r.gambar2, r.tandatangan].map(imejStorage));
+  const [a, b, c, ttd_pengesah] = await Promise.all([r.gambar1, r.gambar2, r.tandatangan, r.pengesah?.ttd].map(imejStorage));
   if (ubah !== r) return;
-  imejLama = { gambar1: a, gambar2: b, tandatangan: c };
+  imejLama = { gambar1: a, gambar2: b, tandatangan: c, ttd_pengesah };
   if (!foto[1]) bingkai(1, a); if (!foto[2]) bingkai(2, b); pratonton();
 }
 
@@ -178,10 +179,10 @@ async function buka(r, mesej = '') {
   for (const x of ['dPdf', 'dKongsi', 'dDrive']) $(x).disabled = true;
   const k = $('dlgKertas'); k.getContext('2d').clearRect(0, 0, k.width, k.height);
   if (!$('dlg').open) $('dlg').showModal();
-  const [gambar1, gambar2, tandatangan, latar] = await Promise.all([r.gambar1, r.gambar2, r.tandatangan, r.reka.latar?.gambar].map(imejStorage)); await muatFon(r.reka.fon);
+  const [gambar1, gambar2, tandatangan, latar, ttd_pengesah] = await Promise.all([r.gambar1, r.gambar2, r.tandatangan, r.reka.latar?.gambar, r.pengesah?.ttd].map(imejStorage)); await muatFon(r.reka.fon);
   if (dibuka !== r) return;
-  lukis(k, r.reka, { data: r, sekolah: s.sekolah.nama, imej: { logo, latar, gambar1, gambar2, tandatangan } });
-  const hilang = !gambar1 || !gambar2 || !tandatangan;
+  lukis(k, r.reka, { data: r, sekolah: s.sekolah.nama, imej: { logo, latar, gambar1, gambar2, tandatangan, ttd_pengesah } });
+  const hilang = !gambar1 || !gambar2 || !tandatangan || (r.pengesah?.ttd && !ttd_pengesah);
   $('dlgMesej').textContent = hilang ? 'Sebahagian gambar gagal dimuatkan. Tutup dan buka semula OPR ini sebelum memuat turun PDF.' : mesej;
   for (const x of ['dPdf', 'dKongsi', 'dDrive']) $(x).disabled = hilang;
 }
