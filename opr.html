@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jana OPR — CikguHub</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#C2410C">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Merriweather:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/navbawah.css?v=1">
+<link rel="stylesheet" href="css/utama.css?v=5">
+<link rel="stylesheet" href="css/tempahan.css?v=1">
+<link rel="stylesheet" href="css/opr.css?v=1">
+<script src="js/gerak.js?v=1" defer></script>
+</head>
+<body class="op">
+<div class="wrap">
+  <header class="hd">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#6D28D9"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#A78BFA"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a class="balik" href="index.html">← Utama</a>
+    <div class="user" id="user" style="display:none;margin-left:auto"><span class="avatar" id="avatarKecil" aria-hidden="true"></span></div>
+  </header>
+
+  <section class="tp-hero">
+    <div class="tp-tajuk"><span class="tp-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5"/></svg></span><div><h1>Jana OPR</h1><p id="subTajuk">One Page Report</p></div></div>
+    <div class="tp-nav" role="tablist" aria-label="Menu OPR">
+      <button type="button" class="tp-btn" role="tab" id="tabJana" aria-selected="true" aria-controls="jana">Borang</button>
+      <button type="button" class="tp-btn" role="tab" id="tabRekod" aria-selected="false" aria-controls="rekod">Rekod</button>
+      <a class="tp-btn" id="pautanAdmin" href="opr-templat.html" hidden>Templat &amp; unit</a>
+    </div>
+  </section>
+  <p class="tp-notis" id="notis" role="status" hidden></p>
+
+  <div id="jana" role="tabpanel" aria-labelledby="tabJana">
+    <form id="borang" class="op-dua" autocomplete="off">
+      <div class="op-borang">
+        <p class="op-amaran" id="modUbah" hidden></p>
+        <section class="tp-kad">
+          <div class="tajuk"><h2>Maklumat program</h2></div>
+          <div class="op-grid">
+            <label class="op-med penuh" id="ruangTemplat">Templat<select name="templat"></select></label>
+            <label class="op-med">Tahun<input name="tahun" type="number" min="2020" max="2100" inputmode="numeric" required></label>
+            <label class="op-med">Unit<select name="unit" required></select></label>
+            <div class="op-med"><label for="f_subunit">Subunit</label><select id="f_subunit" name="subunit"></select><input name="subunitSendiri" maxlength="120" placeholder="Masukkan subunit" aria-label="Subunit lain" hidden></div>
+            <label class="op-med" id="ruangKategori">Kategori / bidang (jika ada)<select name="kategori"></select></label>
+            <label class="op-med penuh">Tajuk program<input name="tajuk" maxlength="180" required></label>
+            <label class="op-med">Tarikh<input name="tarikh" type="date" required></label>
+            <label class="op-med">Masa<input name="masa" type="time" required></label>
+            <label class="op-med">Tempat<input name="tempat" maxlength="160" required></label>
+            <label class="op-med">Anjuran<input name="anjuran" maxlength="160" required></label>
+            <label class="op-med">Sasaran<input name="sasaran" maxlength="160" required></label>
+            <label class="op-med">Disediakan oleh<input name="disediakan_oleh" maxlength="160" required></label>
+          </div>
+        </section>
+        <section class="tp-kad">
+          <div class="tajuk"><h2>Kandungan OPR</h2></div>
+          <div class="op-grid">
+          <div class="penuh op-med">
+            <div class="op-kepala"><label for="f_objektif">Objektif program</label><button type="button" class="tp-btn kecil" data-format="bullet" data-untuk="objektif">• Bullet</button><button type="button" class="tp-btn kecil" data-format="nombor" data-untuk="objektif">1. Nombor</button></div>
+            <textarea id="f_objektif" name="objektif" maxlength="1500" required placeholder="Taip setiap isi pada baris baharu"></textarea>
+          </div>
+          <div class="penuh op-med">
+            <div class="op-kepala"><label for="f_aktiviti">Aktiviti program</label><button type="button" class="tp-btn kecil" data-format="bullet" data-untuk="aktiviti">• Bullet</button><button type="button" class="tp-btn kecil" data-format="nombor" data-untuk="aktiviti">1. Nombor</button></div>
+            <textarea id="f_aktiviti" name="aktiviti" maxlength="1800" required placeholder="Taip setiap isi pada baris baharu"></textarea>
+          </div>
+          <div class="penuh op-med">
+            <div class="op-kepala"><label for="f_impak">Impak program</label><button type="button" class="tp-btn kecil" data-format="bullet" data-untuk="impak">• Bullet</button><button type="button" class="tp-btn kecil" data-format="nombor" data-untuk="impak">1. Nombor</button></div>
+            <textarea id="f_impak" name="impak" maxlength="1500" required placeholder="Taip setiap isi pada baris baharu"></textarea>
+          </div>
+          <div class="penuh op-med" id="ruangCadangan">
+            <div class="op-kepala"><label for="f_cadangan">Cadangan penambahbaikan</label><button type="button" class="tp-btn kecil" data-format="bullet" data-untuk="cadangan">• Bullet</button><button type="button" class="tp-btn kecil" data-format="nombor" data-untuk="cadangan">1. Nombor</button></div>
+            <textarea id="f_cadangan" name="cadangan" maxlength="1200" required placeholder="Taip setiap isi pada baris baharu"></textarea>
+          </div>
+          </div>
+        </section>
+        <section class="tp-kad">
+          <div class="tajuk"><h2>Gambar program</h2></div>
+          <div class="op-gambar"><div class="op-foto"><span>Gambar 1</span><div class="bingkai" id="bingkai1">Belum pilih gambar</div>
+            <div class="butang"><button type="button" class="tp-btn" data-pilih="1">Pilih gambar</button><button type="button" class="tp-btn" data-kamera="1">Kamera</button></div>
+            <input type="file" accept="image/*" id="fail1" hidden><input type="file" accept="image/*" capture="environment" id="kamera1" hidden></div><div class="op-foto"><span>Gambar 2</span><div class="bingkai" id="bingkai2">Belum pilih gambar</div>
+            <div class="butang"><button type="button" class="tp-btn" data-pilih="2">Pilih gambar</button><button type="button" class="tp-btn" data-kamera="2">Kamera</button></div>
+            <input type="file" accept="image/*" id="fail2" hidden><input type="file" accept="image/*" capture="environment" id="kamera2" hidden></div></div>
+        </section>
+        <section class="tp-kad">
+          <div class="tajuk"><h2>Tandatangan guru</h2><button type="button" class="tp-btn kecil" id="padamTtd">Kosongkan</button></div>
+          <canvas class="op-ttd" id="ttd" width="900" height="300" aria-label="Ruang tandatangan"></canvas>
+          <p class="op-nota" id="notaTtd">Tandatangan dengan jari, pen atau tetikus.</p>
+        </section>
+      </div>
+      <aside class="tp-kad op-pra">
+        <div class="tajuk"><h2>Pratonton</h2></div>
+        <canvas class="op-kertas" id="pratonton" aria-label="Pratonton OPR"></canvas>
+        <p class="op-amaran" id="lebih" role="status" hidden></p>
+        <p class="op-ralat" id="ralat" role="alert"></p>
+        <button type="submit" class="tp-btn op-utama" id="hantar">Jana OPR</button>
+        <button type="button" class="tp-btn" id="kosongkan">Kosongkan borang</button>
+      </aside>
+    </form>
+  </div>
+
+  <section class="tp-kad" id="rekod" role="tabpanel" aria-labelledby="tabRekod" hidden>
+    <div class="op-tapis">
+      <input type="search" id="cari" placeholder="Cari tajuk, tempat, anjuran atau guru" aria-label="Cari OPR">
+      <input type="number" id="tapisTahun" placeholder="Tahun" min="2020" max="2100" inputmode="numeric" aria-label="Tahun">
+      <select id="tapisUnit" aria-label="Unit"></select>
+      <label class="op-semak"><input type="checkbox" id="sayaSahaja">OPR saya</label>
+    </div>
+    <div id="senarai"><p class="kosong">Memuatkan…</p></div>
+    <button type="button" class="tp-btn" id="lagi" hidden>Muat lagi</button>
+  </section>
+
+  <footer>CikguHub · by Vyrvo · Aplikasi percuma</footer>
+</div>
+
+<dialog id="dlg" class="tp-dlg" aria-labelledby="dlgTajuk">
+  <h2 id="dlgTajuk"></h2>
+  <p class="op-nota" id="dlgNota"></p>
+  <canvas class="op-kertas" id="dlgKertas" aria-label="OPR"></canvas>
+  <p class="op-nota" id="dlgMesej" role="status"></p>
+  <div class="aksi">
+    <button type="button" class="tp-btn bahaya" id="dPadam">Padam</button>
+    <button type="button" class="tp-btn" id="dUbah">Ubah</button>
+    <button type="button" class="tp-btn" id="dDrive">Simpan ke Google Drive</button>
+    <button type="button" class="tp-btn" id="dKongsi">Kongsi</button>
+    <button type="button" class="tp-btn op-utama" id="dPdf">Muat turun PDF</button>
+    <button type="button" class="tp-btn" id="dTutup">Tutup</button>
+  </div>
+</dialog>
+<script type="module" src="js/opr-borang.js?v=1"></script>
+</body>
+</html>
