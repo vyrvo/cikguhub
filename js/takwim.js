@@ -80,3 +80,43 @@ export const NEGERI = {
   A: ['Kedah', 'Kelantan', 'Terengganu'],
   B: ['Johor', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'WP Kuala Lumpur', 'WP Labuan', 'WP Putrajaya']
 };
+
+// ---------- hamparan takwim bentuk grid (lajur bulan: hari | nama hari | aktiviti) ----------
+// aoa = sheet_to_json(ws, { header: 1, raw: true, defval: null }). Pulangkan baris "YYYY-MM-DD (Hari): aktiviti" atau [] jika bukan grid.
+const BULAN_MS = ['JANUARI', 'FEBRUARI', 'MAC', 'APRIL', 'MEI', 'JUN', 'JULAI', 'OGOS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DISEMBER'];
+const NAMA_HARI = /^\*?(AHA?D?|ISN(IN)?|SEL(ASA)?|RAB(U)?|KHA(MIS)?|JUM(AAT)?|SAB(TU)?|SUN|MON|TUE|WED|THU|FRI|SAT)\.?$/i;
+export function ratakanGrid(aoa, tahunLalai) {
+  const teks = v => v == null ? '' : String(v).replace(/\s+/g, ' ').trim();
+  // cari baris tajuk dengan sekurang-kurangnya 3 nama bulan
+  for (let r = 0; r < Math.min(aoa.length, 30); r++) {
+    const kepala = [];
+    (aoa[r] || []).forEach((v, c) => {
+      const m = teks(v).toUpperCase().match(/^(JANUARI|FEBRUARI|MAC|APRIL|MEI|JUN|JULAI|OGOS|SEPTEMBER|OKTOBER|NOVEMBER|DISEMBER)\b(?:\s+(\d{4}))?/);
+      if (m) kepala.push({ c, bulan: BULAN_MS.indexOf(m[1]), tahun: +m[2] || tahunLalai });
+    });
+    if (kepala.length < 3) continue;
+    const lebarLalai = kepala.length > 1 ? kepala[1].c - kepala[0].c : 3;
+    const out = [];
+    kepala.forEach((k, i) => {
+      const hujung = i + 1 < kepala.length ? kepala[i + 1].c : k.c + lebarLalai;
+      const hariMaks = new Date(k.tahun, k.bulan + 1, 0).getDate();
+      for (let rr = r + 1; rr < aoa.length; rr++) {
+        const row = aoa[rr] || [];
+        const n = Number(teks(row[k.c]));
+        if (!Number.isInteger(n) || n < 1 || n > hariMaks) continue;
+        let namaHari = '';
+        const isi = [];
+        for (let c = k.c + 1; c < hujung; c++) {
+          const t = teks(row[c]); if (!t) continue;
+          if (!namaHari && NAMA_HARI.test(t)) { namaHari = t.replace('*', ''); continue; }
+          isi.push(t);
+        }
+        if (!isi.length) continue;
+        const iso = `${k.tahun}-${String(k.bulan + 1).padStart(2, '0')}-${String(n).padStart(2, '0')}`;
+        out.push(`${iso}${namaHari ? ` (${namaHari})` : ''}: ${isi.join(' | ')}`);
+      }
+    });
+    return out;
+  }
+  return [];
+}

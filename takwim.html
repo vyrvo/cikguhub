@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6D28D9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=16">
 <style>.kuota-baris { margin: 12px 0 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .kuota.ok { color: #15803D; font-weight: 600; } .kuota.tunggu { color: #B45309; font-weight: 600; } .kuota.habis { color: #B91C1C; font-weight: 600; } .kuota-mohon { height: 34px; padding: 0 14px; border-radius: 10px; border: 0; background: #6D28D9; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .btn.ai { background: linear-gradient(135deg, #F59E0B, #F97316) !important; border: 0 !important; color: #fff !important; }
 .ai-zon { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 34px 16px; border: 2px dashed #C4B5FD; border-radius: 18px; background: #FAF9FF; text-align: center; cursor: pointer; }
@@ -26,7 +26,6 @@
 @keyframes putar { to { transform: rotate(360deg); } }
 @media (max-width: 720px) { .ai-baris { grid-template-columns: 28px 1fr 1fr; } .ai-baris .tj { grid-column: 2 / -1; } .ai-baris .jn { grid-column: 2 / -1; } .ai-baris [data-k=mula] { grid-column: 2; } }
 .st.kpm { background: #1E1B4B; color: #fff; } @media (max-width: 640px) { .app-row .st.jenis { display: none; } .app-row .nm + .st.jenis + .st.kpm { margin-left: 54px; } }</style>
-<script src="js/gerak.js?v=1" defer></script>
 </head>
 <body>
 <div class="admin">
@@ -157,7 +156,7 @@
 
 <script type="module">
 import { sb, sesi, logMasuk, esc } from './js/db.js?v=10';
-import { JENIS, iso, bilHari, huraiTakwim, mingguSekolah } from './js/takwim.js?v=2';
+import { JENIS, iso, bilHari, huraiTakwim, mingguSekolah, ratakanGrid } from './js/takwim.js?v=3';
 import { kuotaAI } from './js/kuotaai.js?v=1';
 const $ = id => document.getElementById(id);
 const BULAN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
@@ -320,7 +319,15 @@ const base64 = f => new Promise((ok, gagal) => { const r = new FileReader(); r.o
 async function hamparanKeTeks(f) {
   const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
   const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
-  return wb.SheetNames.map(n => `### ${n}\n` + XLSX.utils.sheet_to_csv(wb.Sheets[n], { dateNF: 'yyyy-mm-dd', blankrows: false })).join('\n\n');
+  const tahun = +$('aiTahun').value;
+  return wb.SheetNames.map(n => {
+    const ws = wb.Sheets[n];
+    // takwim bentuk grid (lajur bulan) → senarai "tarikh: aktiviti" yang jelas untuk AI
+    const grid = ratakanGrid(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null }), tahun);
+    if (grid.length >= 10) return `### ${n}\nSenarai aktiviti mengikut tarikh (satu baris = satu hari; hari berturutan dengan aktiviti yang sama ialah satu julat — gabungkan menjadi satu entri mula–tamat; pisahkan aktiviti berbeza dalam hari yang sama yang dipisahkan oleh "|" atau perkataan seperti MESYUARAT):\n` + grid.join('\n');
+    const csv = XLSX.utils.sheet_to_csv(ws, { dateNF: 'yyyy-mm-dd', blankrows: false }).replace(/,{2,}/g, ',').trim();
+    return csv.replace(/[,\s]/g, '') ? `### ${n}\n${csv}` : '';
+  }).filter(Boolean).join('\n\n');
 }
 
 $('aiMula').addEventListener('click', async () => {
