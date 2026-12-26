@@ -1,0 +1,52 @@
+/* Pengurusan — senarai nama murid & guru (guna bersama css/tempahan.css dan css/substitution.css) */
+.sb.pg { --u: #BE123C; --ug: #9F1239; --um: #FFE4E6; }
+.sb.pg .tp-hero { background: linear-gradient(135deg, #9F1239, #E11D48); box-shadow: 0 18px 36px -22px rgba(159,18,57,.8); }
+.sb.pg :is(input, select, textarea):focus { outline-color: #FB7185; }
+.sb.pg .sb-info { color: #881337; } .sb.pg .sb-info.merah { color: #991B1B; } .sb.pg .sb-info.hijau { color: #14532D; }
+[hidden] { display: none !important; }
+
+.pg-dua { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 20px; align-items: start; }
+.pg-borang { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.pg-pra { position: sticky; top: 16px; }
+.pg-tahun { display: flex; flex-direction: column; gap: 10px; }
+.pg-tahun > div { display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: start; }
+.pg-tahun > div > button { border: 0; background: none; padding: 8px 0; min-height: 36px; text-align: left; font: inherit; font-size: 13px; font-weight: 700; color: var(--ug); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.sb.pg .sb-cip label:has(:checked) { border-color: #FDA4AF; }
+.pg-suis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+
+.pg-lajur { display: flex; flex-direction: column; gap: 8px; }
+.pg-lj { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border: 1px solid var(--g); border-radius: 14px; background: #fff; }
+.pg-lj.mati { background: #F8FAFC; }
+.pg-lj input[type=text] { flex: 1 1 90px; min-width: 0; min-height: 40px; }
+.pg-lj.mati input[type=text] { color: #64748B; }
+.pg-lj select { flex: 0 0 auto; width: auto !important; min-height: 40px; padding: 0 6px; font-size: 13px; }
+.pg-lj button { flex: none; width: 36px; height: 40px; border: 0; border-radius: 10px; background: #F1F5F9; color: #334155; font: inherit; font-weight: 700; cursor: pointer; }
+.pg-lj button:hover { background: #E2E8F0; } .pg-lj button:disabled { opacity: .35; cursor: default; } .pg-lj button.buang { background: #FEE2E2; color: #991B1B; }
+.pg-nm b { display: block; font-size: 13px; margin: 0 0 6px; } .pg-nm + .pg-nm { border-top: 1px solid var(--g); padding-top: 12px; }
+
+/* kertas pratonton: 1mm = --mm, supaya sama kadar dengan PDF */
+.pg-bekas { container-type: inline-size; }
+.pg-kertas { --mm: calc(100cqw / var(--lebar, 210)); aspect-ratio: var(--lebar, 210) / var(--tinggi, 297); background: #fff; color: #000; overflow: hidden; box-shadow: 0 0 0 1px #CBD5E1, 0 18px 40px -26px rgba(30,27,75,.5); padding: calc(12 * var(--mm)) calc(15 * var(--mm)); font-family: Arial, Helvetica, sans-serif; line-height: 1.15; }
+.pg-kertas .kep { position: relative; text-align: center; min-height: calc(var(--kep) * var(--mm)); }
+.pg-kertas .kep img { position: absolute; left: 0; top: 0; width: calc(20 * var(--mm)); height: calc(20 * var(--mm)); object-fit: contain; object-position: left center; }
+.pg-kertas .kep div { font-weight: 700; font-size: calc(4.25 * var(--mm)); line-height: 1.3; }
+.pg-kertas .kep .skl { font-size: calc(4.6 * var(--mm)); } .pg-kertas .kep .t2 { font-size: calc(3.9 * var(--mm)); }
+.pg-kertas .mak { display: flex; justify-content: space-between; gap: calc(4 * var(--mm)); font-size: calc(3.5 * var(--mm)); font-weight: 700; margin-bottom: calc(1.6 * var(--mm)); }
+.pg-kertas table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: calc(var(--fon) * .3528 * var(--mm)); }
+.pg-kertas :is(td, th) { border: 1px solid #333; height: calc(var(--baris) * var(--mm)); padding: 0 calc(1.2 * var(--mm)); overflow-wrap: anywhere; text-align: center; }
+.pg-kertas th { background: #E5E7EB; font-weight: 700; } .pg-kertas .ki { text-align: left; }
+.pg-kertas .tiada { padding: 20% 8%; text-align: center; font-size: calc(5 * var(--mm)); color: #64748B; }
+
+.pg-isi { display: flex; flex-direction: column; }
+.pg-br { display: grid; grid-template-columns: 30px minmax(0, 1fr) 132px 190px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--g); font-size: 14px; }
+.pg-br:first-child { border-top: 0; } .pg-br > span:first-child { color: var(--m); font-size: 13px; } .pg-br b { overflow-wrap: anywhere; font-weight: 600; }
+.pg-br input.salah { border-color: #DC2626 !important; background: #FEF2F2 !important; }
+.pg-simpan { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 12px 0; background: #fff; border-top: 1px solid var(--g); }
+.pg-dlg { max-width: 580px; } .pg-dlg textarea { width: 100%; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 13px; resize: vertical; }
+
+@media (max-width: 1000px) { .pg-dua { grid-template-columns: minmax(0, 1fr); } .pg-pra { position: static; } }
+@media (max-width: 640px) {
+  .pg-br { grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1.5fr); } .pg-br b { grid-column: 2 / -1; } .pg-br select { grid-column: 2; }
+  .pg-simpan { bottom: 84px; } .pg-lj { gap: 6px; padding-left: 10px; } .pg-lj button { width: 32px; }
+}
+.pg .tp-kad > .sb-med { flex: none; }
