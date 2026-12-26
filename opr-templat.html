@@ -30,6 +30,7 @@
     <div class="tp-nav" role="tablist" aria-label="Menu admin OPR">
       <button type="button" class="tp-btn" role="tab" id="tabTemplat" aria-selected="true" aria-controls="templat">Templat</button>
       <button type="button" class="tp-btn" role="tab" id="tabUnit" aria-selected="false" aria-controls="unit">Senarai unit</button>
+      <button type="button" class="tp-btn" role="tab" id="tabPengesah" aria-selected="false" aria-controls="pengesah">Pengesah</button>
     </div>
   </section>
   <p class="tp-notis" id="notis" role="status" hidden></p>
@@ -73,6 +74,18 @@
     <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="tp-btn" id="tambahUnit">+ Unit</button><button type="button" class="tp-btn" id="pulihUnit">Guna senarai lalai</button></div>
   </section>
 
+  <section class="tp-kad" id="pengesah" role="tabpanel" aria-labelledby="tabPengesah" hidden>
+    <div class="tajuk"><h2>Disahkan oleh</h2><button type="button" class="tp-btn op-utama" id="simpanPengesah">Simpan pengesah</button></div>
+    <p class="op-nota">Dipaparkan pada setiap OPR yang dijana selepas ini. OPR lama mengekalkan pengesah asalnya.</p>
+    <div class="op-grid">
+      <label class="op-med">Nama<input id="pNama" maxlength="160"></label>
+      <label class="op-med">Jawatan<input id="pJawatan" maxlength="120"></label>
+    </div>
+    <canvas class="op-ttd" id="pTtd" width="900" height="300" style="cursor:default;touch-action:auto" aria-label="Tandatangan pengesah"></canvas>
+    <p class="op-nota">Pilihan: muat naik gambar tandatangan di atas kertas putih. Jika dimuat naik, tandatangan ini dicetak secara automatik pada semua OPR, jadi pastikan pengesah bersetuju. Jika tiada, ruang dibiarkan untuk ditandatangani dengan pen.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="tp-btn" id="pPilih">Pilih gambar tandatangan</button><button type="button" class="tp-btn bahaya" id="pBuang" hidden>Buang tandatangan</button><input type="file" id="pFail" accept="image/*" hidden></div>
+  </section>
+
   <footer>CikguHub · by Vyrvo · Aplikasi percuma</footer>
 </div>
 
@@ -81,6 +94,6 @@
   <div class="tm-senarai" id="mula" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:16px 0"></div>
   <div class="aksi"><button type="button" class="tp-btn" id="tutupMula">Batal</button></div>
 </dialog>
-<script type="module" src="js/opr-templat.js?v=1"></script>
+<script type="module" src="js/opr-templat.js?v=2"></script>
 </body>
 </html>

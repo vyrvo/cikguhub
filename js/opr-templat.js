@@ -1,21 +1,22 @@
 // Jana OPR — penyusun templat (seret, ubah saiz) dan senarai unit. Admin sekolah sahaja.
 import { sb, sesi, logMasuk, ini, esc } from './db.js?v=10';
 import { pasangNavBawah } from './navbawah.js?v=2';
-import { A4, FON, MEDAN, GAMBAR, UNIT_LALAI, PERMULAAN, CONTOH, lukis, kecilkan, muatNaik, imejStorage, imejLogo, muatFon, warnaSebenar } from './opr.js?v=1';
+import { A4, FON, MEDAN, GAMBAR, UNIT_LALAI, PERMULAAN, CONTOH, lukis, kecilkan, kemasTtd, muatNaik, imejStorage, imejLogo, muatFon, warnaSebenar } from './opr.js?v=2';
 const $ = id => document.getElementById(id), salin = o => JSON.parse(JSON.stringify(o));
 
 const s = await sesi().catch(e => { console.error(e); return null; });
 if (!s) { logMasuk(); throw 0; }
-if (s.peranan !== 'admin') { $('senarai').innerHTML = '<p class="kosong">Halaman ini untuk admin sekolah sahaja.</p>'; $('baharu').hidden = $('tabUnit').hidden = true; throw 0; }
+if (s.peranan !== 'admin') { $('senarai').innerHTML = '<p class="kosong">Halaman ini untuk admin sekolah sahaja.</p>'; $('baharu').hidden = $('tabUnit').hidden = $('tabPengesah').hidden = true; throw 0; }
 const sid = s.sekolah.id;
 $('user').style.display = 'flex'; $('avatarKecil').textContent = ini(s.nama); $('subTajuk').textContent = s.sekolah.nama; $('baharu').disabled = false;
 pasangNavBawah({ aktif: 'opr', keluar: async () => { await sb.auth.signOut(); location.href = 'index.html'; } });
 const beritahu = (t, ralat) => { const n = $('notis'); n.hidden = !t; n.textContent = t || ''; n.style.cssText = ralat ? 'background:#FEE2E2;color:#991B1B' : ''; };
 const logo = await imejLogo(s.sekolah.logo_url);
 
+let pengesah = null, pengesahBerubah = false, ttdBaharu = null;
 async function lukisContoh(k, r, lebar) {
-  await muatFon(r.fon); const latar = await imejStorage(r.latar?.gambar);
-  return lukis(k, r, { data: CONTOH, sekolah: s.sekolah.nama, imej: { logo, latar }, lebar, ruang: true });
+  await muatFon(r.fon); const [latar, ttd_pengesah] = await Promise.all([imejStorage(r.latar?.gambar), imejStorage(pengesah?.ttd)]);
+  return lukis(k, r, { data: { ...CONTOH, pengesah: pengesah?.nama ? pengesah : CONTOH.pengesah }, sekolah: s.sekolah.nama, imej: { logo, latar, ttd_pengesah }, lebar, ruang: true });
 }
 
 // ---------- senarai templat ----------
@@ -63,11 +64,11 @@ $('tambah').innerHTML = '<option value="">Pilih…</option><optgroup label="Meda
 function mulaSusun(t) {
   kini = t; r = salin(t.reka); dipilih = null; sejarah = []; hadapan = []; titikAkhir = JSON.stringify(r);
   $('nama').value = t.nama; disimpan = t.id ? keadaan() : ''; $('ralat').textContent = ''; beritahu('');
-  $('templat').hidden = true; $('susun').hidden = false; $('tabUnit').disabled = true; segar(); scrollTo(0, 0);
+  $('templat').hidden = true; $('susun').hidden = false; $('tabUnit').disabled = $('tabPengesah').disabled = true; segar(); scrollTo(0, 0);
 }
-function tutupSusun() { r = kini = null; $('susun').hidden = true; $('templat').hidden = false; $('tabUnit').disabled = false; muat(); }
+function tutupSusun() { r = kini = null; $('susun').hidden = true; $('templat').hidden = false; $('tabUnit').disabled = $('tabPengesah').disabled = false; muat(); }
 $('tutup').addEventListener('click', () => { if (!berubah() || confirm('Perubahan templat belum disimpan. Tutup juga?')) tutupSusun(); });
-addEventListener('beforeunload', e => { if (berubah() || unitBerubah) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (berubah() || unitBerubah || pengesahBerubah) e.preventDefault(); });
 
 // satu langkah undur bagi setiap perubahan selesai
 function catat() { const j = JSON.stringify(r); if (j === titikAkhir) return; sejarah.push(titikAkhir); if (sejarah.length > 80) sejarah.shift(); hadapan = []; titikAkhir = j; butangSejarah(); }
@@ -163,7 +164,7 @@ $('tambah').addEventListener('change', ev => {
   const [j, m] = ev.target.value.split(':'); ev.target.value = ''; if (!j) return;
   const e = { id: idBaru(), j, x: 60, y: 120, w: 90, h: 20 };
   if (j === 'medan') Object.assign(e, { m, s: 10, c: '#1E293B', p: 2, lb: MEDAN[m], lg: 'atas', lc: '@1' }, ['objektif', 'aktiviti', 'impak', 'cadangan'].includes(m) && { h: 45, lg: 'bar', lc: '#FFFFFF', bg: '#FFFFFF', bd: '@1', r: 2.5, p: 3 });
-  if (j === 'gambar') Object.assign(e, { m, r: 2 }, m === 'logo' ? { w: 25, h: 25, r: 0 } : m === 'tandatangan' ? { w: 50, h: 18, r: 0 } : { h: 60 });
+  if (j === 'gambar') Object.assign(e, { m, r: 2 }, m === 'logo' ? { w: 25, h: 25, r: 0 } : ['tandatangan', 'ttd_pengesah'].includes(m) ? { w: 50, h: 18, r: 0 } : { h: 60 });
   if (j === 'teks') Object.assign(e, { t: 'Teks baharu', s: 12, b: 1, c: '#1E293B', h: 10 });
   if (j === 'kotak') Object.assign(e, { bg: '@3' });
   r.unsur.push(e); dipilih = e.id; segar(); catat();
@@ -267,7 +268,9 @@ $('simpanUnit').addEventListener('click', async () => {
   const b = terbukaKini(); unit = bersih; unitBerubah = false; lukisUnit(b); beritahu('Senarai unit disimpan.');
 });
 async function tab(n) {
-  const x = n === 'unit'; $('unit').hidden = !x; $('templat').hidden = x; $('tabUnit').setAttribute('aria-selected', x); $('tabTemplat').setAttribute('aria-selected', !x); beritahu('');
+  const x = n === 'unit';
+  for (const [id, b] of [['templat', 'tabTemplat'], ['unit', 'tabUnit'], ['pengesah', 'tabPengesah']]) { $(id).hidden = id !== n; $(b).setAttribute('aria-selected', id === n); }
+  beritahu('');
   if (x && !unit) {
     const { data, error } = await sb.from('opr_tetapan').select('unit').eq('sekolah_id', sid).maybeSingle();
     if (error) { beritahu('Senarai unit gagal dimuatkan: ' + error.message, true); $('simpanUnit').disabled = true; return; }
@@ -275,4 +278,40 @@ async function tab(n) {
   }
 }
 $('tabTemplat').addEventListener('click', () => { if ($('susun').hidden) tab('templat'); }); $('tabUnit').addEventListener('click', () => tab('unit'));
+
+// ---------- pengesah (Guru Besar) ----------
+function isiPengesah() {
+  $('pNama').value = pengesah?.nama ?? ''; $('pJawatan').value = pengesah?.jawatan ?? 'Guru Besar'; ttdBaharu = null; pengesahBerubah = false;
+  imejStorage(pengesah?.ttd).then(paparTtd);
+}
+function paparTtd(im) {
+  const k = $('pTtd'), c = k.getContext('2d'); c.clearRect(0, 0, k.width, k.height); $('pBuang').hidden = !im;
+  if (im) { const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, f = Math.min((k.width - 40) / w, (k.height - 40) / h); c.drawImage(im, (k.width - w * f) / 2, (k.height - h * f) / 2, w * f, h * f); }
+  else { c.font = '600 30px "Plus Jakarta Sans", sans-serif'; c.fillStyle = '#5B6478'; c.textAlign = 'center'; c.fillText('Tiada gambar tandatangan', k.width / 2, k.height / 2); }
+}
+$('tabPengesah').addEventListener('click', () => tab('pengesah'));
+for (const x of ['pNama', 'pJawatan']) $(x).addEventListener('input', () => { pengesahBerubah = true; });
+$('pPilih').addEventListener('click', () => $('pFail').click());
+$('pFail').addEventListener('change', async e => {
+  const x = e.target.files[0]; e.target.value = ''; if (!x) return; beritahu('');
+  try { ttdBaharu = await kemasTtd(x); pengesahBerubah = true; paparTtd(ttdBaharu.imej); } catch (er) { beritahu(er.message, true); }
+});
+$('pBuang').addEventListener('click', () => { ttdBaharu = 'buang'; pengesahBerubah = true; paparTtd(null); });
+$('simpanPengesah').addEventListener('click', async () => {
+  const nama = $('pNama').value.trim(); if (!nama) { beritahu('Isi nama pengesah dahulu.', true); $('pNama').focus(); return; }
+  $('simpanPengesah').disabled = true;
+  try {
+    const ttd = ttdBaharu === 'buang' ? null : ttdBaharu ? await muatNaik(`${sid}/templat/${crypto.randomUUID()}.png`, ttdBaharu.blob) : pengesah?.ttd ?? null;
+    const baru = { nama, jawatan: $('pJawatan').value.trim(), ttd };
+    const { error } = await sb.from('opr_tetapan').upsert({ sekolah_id: sid, pengesah: baru, updated_at: new Date().toISOString() });
+    if (error) throw new Error(error.message);
+    pengesah = baru; isiPengesah(); beritahu('Pengesah disimpan. OPR yang dijana selepas ini akan memaparkannya.'); muat();
+  } catch (er) { beritahu('Pengesah gagal disimpan: ' + er.message, true); }
+  $('simpanPengesah').disabled = false;
+});
+{
+  const { data, error } = await sb.from('opr_tetapan').select('pengesah').eq('sekolah_id', sid).maybeSingle();
+  if (error) { beritahu('Tetapan pengesah gagal dimuatkan. Muat semula halaman ini.', true); $('simpanPengesah').disabled = true; }
+  pengesah = data?.pengesah ?? null; isiPengesah();
+}
 muat();

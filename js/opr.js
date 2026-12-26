@@ -9,9 +9,9 @@ export const FON = ['Plus Jakarta Sans', 'Sora', 'Merriweather'];
 export const MEDAN = {
   sekolah: 'Nama sekolah', tajuk: 'Tajuk program', bidang: 'Unit › subunit › kategori', unit: 'Unit', subunit: 'Subunit', kategori: 'Kategori / bidang', tahun: 'Tahun',
   tarikh_masa: 'Tarikh dan masa', tarikh: 'Tarikh', masa: 'Masa', tempat: 'Tempat', anjuran: 'Anjuran', sasaran: 'Sasaran',
-  objektif: 'Objektif', aktiviti: 'Aktiviti', impak: 'Impak', cadangan: 'Cadangan penambahbaikan', disediakan_oleh: 'Disediakan oleh'
+  objektif: 'Objektif', aktiviti: 'Aktiviti', impak: 'Impak', cadangan: 'Cadangan penambahbaikan', disediakan_oleh: 'Disediakan oleh', disahkan_oleh: 'Disahkan oleh'
 };
-export const GAMBAR = { gambar1: 'Gambar 1', gambar2: 'Gambar 2', tandatangan: 'Tandatangan', logo: 'Logo sekolah' };
+export const GAMBAR = { gambar1: 'Gambar 1', gambar2: 'Gambar 2', tandatangan: 'Tandatangan guru', ttd_pengesah: 'Tandatangan pengesah', logo: 'Logo sekolah' };
 
 // Senarai unit asal daripada OPR Generator SK Agama (MIS) Miri. Sekolah boleh mengubahnya; salinan sekolah disimpan dalam opr_tetapan.
 const u = (n, s) => ({ n, s: Object.entries(s).map(([n, k]) => ({ n, k })) });
@@ -63,14 +63,16 @@ export const PERMULAAN = {
     medan('objektif', 12, 83, 91, 54, 10, { ...isi, lb: 'Objektif' }), medan('aktiviti', 107, 83, 91, 54, 10, { ...isi, lb: 'Aktiviti' }),
     medan('impak', 12, 141, 91, 46, 10, { ...isi, lb: 'Impak' }), medan('cadangan', 107, 141, 91, 46, 10, { ...isi, lb: 'Cadangan penambahbaikan' }),
     gambar('gambar1', 12, 191, 91, 61, { r: 2.5 }), gambar('gambar2', 107, 191, 91, 61, { r: 2.5 }),
-    gambar('tandatangan', 12, 255, 50, 17), medan('disediakan_oleh', 12, 273, 110, 12, 10, { lb: 'Disediakan oleh', lg: 'atas', lc: '#64748B', b: 1, c: '#1E293B', p: 0 }),
+    gambar('tandatangan', 12, 255, 50, 17), medan('disediakan_oleh', 12, 273, 91, 16, 10, { lb: 'Disediakan oleh', lg: 'atas', lc: '#64748B', b: 1, c: '#1E293B', p: 0 }),
+    gambar('ttd_pengesah', 107, 255, 50, 17), medan('disahkan_oleh', 107, 273, 91, 16, 10, { lb: 'Disahkan oleh', lg: 'atas', lc: '#64748B', b: 1, c: '#1E293B', p: 0 }),
     kotak(0, 291, 210, 6, '@1')
   ]) },
   lajur: { nama: 'Lajur sisi', reka: () => reka('#0F766E', '#C2410C', [
     kotak(0, 0, 66, 297, '@1'), gambar('logo', 20, 12, 26, 26), medan('sekolah', 6, 41, 54, 16, 13, { b: 1, a: 'tengah', va: 'tengah', c: '#FFFFFF' }),
     medan('tahun', 8, 64, 50, 16, 14, { ...putih, lb: 'Tahun' }), medan('tarikh', 8, 84, 50, 17, 10.5, { ...putih, lb: 'Tarikh' }), medan('masa', 8, 104, 50, 14, 10.5, { ...putih, lb: 'Masa' }),
     medan('tempat', 8, 121, 50, 22, 10.5, { ...putih, lb: 'Tempat' }), medan('anjuran', 8, 146, 50, 22, 10.5, { ...putih, lb: 'Anjuran' }), medan('sasaran', 8, 171, 50, 22, 10.5, { ...putih, lb: 'Sasaran' }),
-    gambar('tandatangan', 8, 230, 50, 24, { bg: '#FFFFFF', r: 2.5 }), medan('disediakan_oleh', 8, 258, 50, 26, 10, { ...putih, lb: 'Disediakan oleh' }),
+    gambar('tandatangan', 8, 197, 50, 19, { bg: '#FFFFFF', r: 2.5 }), medan('disediakan_oleh', 8, 218, 50, 19, 10, { ...putih, lb: 'Disediakan oleh' }),
+    gambar('ttd_pengesah', 8, 241, 50, 19, { bg: '#FFFFFF', r: 2.5 }), medan('disahkan_oleh', 8, 262, 50, 26, 10, { ...putih, lb: 'Disahkan oleh' }),
     teks('ONE PAGE REPORT', 74, 11, 126, 6, 10, { b: 1, c: '@2' }), medan('tajuk', 74, 17, 126, 19, 20, { b: 1, va: 'tengah', c: '@1' }), medan('bidang', 74, 37, 126, 6, 9, { c: '#64748B' }),
     gambar('gambar1', 74, 47, 61, 45, { r: 2.5 }), gambar('gambar2', 139, 47, 61, 45, { r: 2.5 }),
     medan('objektif', 74, 97, 126, 44, 10, { ...isi, lb: 'Objektif' }), medan('aktiviti', 74, 145, 126, 56, 10, { ...isi, lb: 'Aktiviti' }),
@@ -85,6 +87,7 @@ export const CONTOH = {
   objektif: '• Memupuk minat membaca dalam kalangan murid.\n• Memperkenalkan bahan bacaan pelbagai genre.\n• Meningkatkan rekod bacaan NILAM.',
   aktiviti: '1. Taklimat dan sesi pelancaran program.\n2. Bacaan beramai-ramai selama 15 minit.\n3. Pertandingan bercerita antara kelas.\n4. Penyampaian hadiah kepada pemenang.',
   impak: '• Murid lebih yakin bercerita di hadapan khalayak.\n• Penggunaan pusat sumber bertambah.',
+  pengesah: { nama: 'Nama Guru Besar', jawatan: 'Guru Besar' },
   cadangan: '• Libatkan ibu bapa sebagai pembaca jemputan.\n• Tambah masa untuk sesi bercerita.'
 };
 
@@ -97,6 +100,7 @@ function nilai(m, d, sekolah) {
   if (m === 'tarikh') return tarikhPanjang(d.tarikh);
   if (m === 'masa') return masa12(d.masa);
   if (m === 'tarikh_masa') return [tarikhPanjang(d.tarikh), masa12(d.masa)].filter(Boolean).join('\n');
+  if (m === 'disahkan_oleh') return [d.pengesah?.nama, d.pengesah?.jawatan].filter(Boolean).join('\n');
   if (m === 'bidang') return [d.unit, d.subunit, d.kategori].filter(Boolean).join(' › ');
   return String(d[m] ?? '');
 }
@@ -179,8 +183,10 @@ export function lukis(kanvas, r, { data = {}, sekolah = '', imej = {}, lebar = 1
     if (e.bg) { ctx.fillStyle = c(e.bg); laluan(ctx, x, y, W, T, j); ctx.fill(); }
     if (e.j === 'gambar') {
       const im = imej[e.m];
-      if (im) { ctx.save(); laluan(ctx, x, y, W, T, j); ctx.clip(); penuh(im, x, y, W, T, e.m === 'logo' || e.m === 'tandatangan'); ctx.restore(); }
-      else if (ruang) {
+      if (im) { ctx.save(); laluan(ctx, x, y, W, T, j); ctx.clip(); penuh(im, x, y, W, T, e.m === 'logo' || e.m === 'tandatangan' || e.m === 'ttd_pengesah'); ctx.restore(); }
+      else if (e.m === 'ttd_pengesah' && !ruang) { // ruang untuk ditandatangani dengan pen
+        const g = y + T - 1.5 * k; ctx.save(); ctx.setLineDash([.6 * k, .8 * k]); ctx.strokeStyle = '#475569'; ctx.lineWidth = .3 * k; ctx.beginPath(); ctx.moveTo(x + 2 * k, g); ctx.lineTo(x + W - 2 * k, g); ctx.stroke(); ctx.restore();
+      } else if (ruang) {
         ctx.save(); laluan(ctx, x, y, W, T, j); ctx.fillStyle = 'rgba(148,163,184,.28)'; ctx.fill(); ctx.setLineDash([2 * k, 1.2 * k]); ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = .3 * k; ctx.stroke(); ctx.restore();
         tulis(ctx, { s: 9, a: 'tengah', va: 'tengah', b: 1 }, GAMBAR[e.m] || '', x, y, W, T, k, '#475569', fon);
       }
@@ -232,6 +238,23 @@ export async function kecilkan(fail, maks = 1500, q = .82) { // → { blob, imej
     const c = k.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, k.width, k.height); c.drawImage(i, 0, 0, k.width, k.height);
     return { blob: await new Promise(r => k.toBlob(r, 'image/jpeg', q)), imej: k };
   } finally { URL.revokeObjectURL(url); }
+}
+// Gambar tandatangan di atas kertas → dakwat gelap berlatar lutsinar, dipotong rapat. Bayang kertas diabaikan.
+export async function kemasTtd(fail) {
+  const { imej: k } = await kecilkan(fail, 1200, .5), W = k.width, H = k.height, c = k.getContext('2d');
+  const n = document.createElement('canvas'); n.width = Math.max(2, Math.round(W / 40)); n.height = Math.max(2, Math.round(H / 40)); // warna kertas setempat
+  const nc = n.getContext('2d'); nc.imageSmoothingQuality = 'high'; nc.drawImage(k, 0, 0, n.width, n.height);
+  const l = document.createElement('canvas'); l.width = W; l.height = H; const lc = l.getContext('2d'); lc.imageSmoothingQuality = 'high'; lc.drawImage(n, 0, 0, W, H);
+  const g = c.getImageData(0, 0, W, H), d = g.data, b = lc.getImageData(0, 0, W, H).data, t = (a, i) => a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = Math.max(0, Math.min(1, (.8 - t(d, i) / Math.max(30, t(b, i))) / .22)); d[i] = 17; d[i + 1] = 24; d[i + 2] = 39; d[i + 3] = a * 255;
+    if (a > .5) { const x = i / 4 % W, y = i / 4 / W | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 - x0 < 20 || y1 - y0 < 5) throw new Error('Tandatangan tidak dapat dikesan. Guna gambar yang jelas di atas kertas putih.');
+  c.putImageData(g, 0, 0);
+  const h = document.createElement('canvas'); h.width = x1 - x0 + 13; h.height = y1 - y0 + 13; h.getContext('2d').drawImage(k, 6 - x0, 6 - y0);
+  return { blob: await new Promise(r => h.toBlob(r, 'image/png')), imej: h };
 }
 export async function muatNaik(laluan, blob) {
   const { error } = await sb.storage.from('opr').upload(laluan, blob, { contentType: blob.type });
