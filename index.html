@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/navbawah.css?v=1">
 <link rel="stylesheet" href="css/utama.css?v=17">
+<style>.ingat-mmi { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 14px 18px; border-radius: 16px; background: #FDF4FF; border: 1px solid #F0ABFC; color: #701A75; font-size: 14.5px; text-decoration: none; } .ingat-mmi[hidden] { display: none; } .ingat-mmi span:last-child { font-weight: 700; }</style>
 </head>
 <body>
 <div class="wrap">
@@ -82,6 +83,8 @@
       </svg>
     </figure>
   </section>
+
+  <a class="ingat-mmi" id="ingatMMI" href="mmi.html" hidden></a>
 
   <section class="stats" aria-label="Statistik sekolah">
     <div class="stat" style="--bg:#EDE9FE;--c:#6D28D9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16.5 11a3 3 0 1 0 0-6M21.5 20a5.5 5.5 0 0 0-3.5-5.1"/></svg><div><span>Murid</span><b id="bilMurid">–</b></div></div>
@@ -180,7 +183,8 @@ const PERCUMA = [
   { nama: 'Jadual Waktu', url: 'jadual.html', desc: 'Jadual anda, guru lain & setiap kelas', g: 'linear-gradient(135deg,#6366F1,#4338CA)', s: 'rgba(67,56,202,.8)', ikon: 'M3 4h18v17H3zM3 9h18M8 2v4M16 2v4M8 13h3M13 13h3M8 17h3' },
   { nama: 'Tempahan Bilik', url: 'tempahan.html', desc: 'Tempah makmal, dewan & bilik khas', g: 'linear-gradient(135deg,#14B8A6,#0F766E)', s: 'rgba(15,118,110,.8)', ikon: 'M3 21V8l9-5 9 5v13M9 21v-6h6v6M3 21h18' },
   { nama: 'Jana OPR', url: 'opr.html', desc: 'Laporan program satu muka surat', g: 'linear-gradient(135deg,#F97316,#C2410C)', s: 'rgba(194,65,12,.8)', ikon: 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5' },
-  { nama: 'Substitution', url: 'substitution.html', desc: 'Jadual guru ganti harian', g: 'linear-gradient(135deg,#0EA5E9,#075985)', s: 'rgba(7,89,133,.8)', ikon: 'M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20v-1a5 5 0 0 1 5-5h2M15 13h7M19 10l3 3-3 3M22 19h-7M18 16l-3 3 3 3' }
+  { nama: 'Substitution', url: 'substitution.html', desc: 'Jadual guru ganti harian', g: 'linear-gradient(135deg,#0EA5E9,#075985)', s: 'rgba(7,89,133,.8)', ikon: 'M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20v-1a5 5 0 0 1 5-5h2M15 13h7M19 10l3 3-3 3M22 19h-7M18 16l-3 3 3 3' },
+  { nama: 'MMI', url: 'mmi.html', desc: 'Rekod masuk kelas dengan QR & NFC', g: 'linear-gradient(135deg,#C026D3,#86198F)', s: 'rgba(134,25,143,.8)', ikon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2' }
 ];
 
 const KATA = [
@@ -307,6 +311,21 @@ async function ringkasGanti(s) {
   render($('cari').value);
 }
 
+// ---------- MMI: peringatan kelas yang belum direkod hari ini ----------
+async function ringkasMMI(s) {
+  if (!s.sekolah) return;
+  const { data } = await sb.rpc('mmi_hari_ini', { p_sekolah: s.sekolah.id });
+  if (!data?.blok?.length) return;
+  const kini = data.kini.slice(11), kod = k => k.replace(/^(\d+)\s*(\S).*$/, '$1$2'), sm = b => `${kod(b.kelas)} (${b.mula.slice(0, 5)})`;
+  const ada = b => data.rekod.some(r => r.status !== 'luar' && r.kelas === b.kelas && r.mula < b.tamat && r.tamat > b.mula);
+  const blok = data.blok.filter(b => b.keadaan === 'mengajar'), belum = blok.filter(b => b.mula <= kini && !ada(b)), depan = blok.find(b => b.mula > kini && !ada(b));
+  PERCUMA.find(p => p.url === 'mmi.html').ringkas = belum.length ? 'Belum direkod: ' + belum.map(sm).join(', ') : depan ? 'Seterusnya: ' + sm(depan) : blok.length ? 'Semua kelas hari ini sudah direkod' : undefined;
+  $('ingatMMI').hidden = !belum.length;
+  $('ingatMMI').innerHTML = belum.length ? `<span><b>Kelas belum direkod dalam MMI:</b> ${esc(belum.map(sm).join(', '))}</span><span>Rekod sekarang →</span>` : '';
+  render($('cari').value);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && s) ringkasMMI(s); });
+
 // ---------- kalendar sekolah (daripada takwim) ----------
 const BLN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const KEUTAMAAN = ['cuti_umum', 'cuti_peristiwa', 'cuti_penggal', 'peperiksaan', 'acara'];
@@ -427,6 +446,7 @@ if (!s) {
   pasangNavBawah({ aktif: 'utama', keluar: logKeluar });
   ringkasJadual(s);
   ringkasGanti(s);
+  ringkasMMI(s);
   sayaIdAvatar = s.user.id; mulaAvatar();
   $('namaHero').textContent = s.nama.split(/\s+(bin|binti|bt|b\.)\s+/i)[0];
   avatar($('avatarKecil'), s.nama, s.gambar);
