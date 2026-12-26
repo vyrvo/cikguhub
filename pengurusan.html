@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengurusan — CikguHub</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9F1239">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/navbawah.css?v=1">
+<link rel="stylesheet" href="css/utama.css?v=5">
+<link rel="stylesheet" href="css/tempahan.css?v=1">
+<link rel="stylesheet" href="css/substitution.css?v=1">
+<link rel="stylesheet" href="css/pengurusan.css?v=1">
+<script src="js/gerak.js?v=1" defer></script>
+</head>
+<body class="sb pg">
+<div class="wrap">
+  <header class="hd">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#6D28D9"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#A78BFA"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a class="balik" href="index.html">← Utama</a>
+    <div class="user" id="user" style="display:none;margin-left:auto"><span class="avatar" id="avatarKecil" aria-hidden="true"></span></div>
+  </header>
+
+  <section class="tp-hero">
+    <div class="tp-tajuk"><span class="tp-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8 12h.01M11 12h5M8 16h.01M11 16h5"/></svg></span><div><h1>Pengurusan</h1><p>Jana senarai nama murid dan guru</p></div></div>
+    <div class="tp-nav" role="tablist" aria-label="Menu Pengurusan">
+      <button type="button" class="tp-btn" role="tab" data-tab="murid" aria-selected="true">Senarai murid</button>
+      <button type="button" class="tp-btn" role="tab" data-tab="guru" aria-selected="false">Senarai guru</button>
+      <button type="button" class="tp-btn" role="tab" data-tab="maklumat" aria-selected="false" hidden>Isi maklumat</button>
+    </div>
+  </section>
+  <section class="sb-info" id="notis" role="status" hidden></section>
+  <section class="tp-kad" id="memuat"><p class="kosong">Memuatkan…</p></section>
+
+  <div class="pg-dua" id="jana" hidden>
+    <div class="pg-borang">
+      <section class="tp-kad" id="kadKelas">
+        <div class="tajuk"><h2>Pilih kelas</h2><span id="bilKelas"></span></div>
+        <div class="pg-tahun" id="kelas"></div>
+        <div class="sb-alat"><button type="button" class="tp-btn kecil" id="semuaKelas">Pilih semua</button><button type="button" class="tp-btn kecil" id="tiadaKelas">Kosongkan</button></div>
+      </section>
+      <section class="tp-kad">
+        <div class="tajuk"><h2>Tajuk dan kepala surat</h2></div>
+        <label class="sb-med">Tajuk senarai<input id="tajuk" maxlength="120"></label>
+        <label class="sb-med">Baris kedua (jika perlu)<input id="tajuk2" maxlength="120" placeholder="cth. Program Khatam Al-Quran"></label>
+        <div class="pg-suis">
+          <label class="sb-pilih"><input type="checkbox" id="logo"><span>Logo sekolah<small id="notaLogo" hidden>Belum dimuat naik oleh admin.</small></span></label>
+          <label class="sb-pilih"><input type="checkbox" id="sekolah"><span>Nama sekolah</span></label>
+          <label class="sb-pilih" id="wGuruKelas"><input type="checkbox" id="guruKelas"><span>Nama guru kelas</span></label>
+          <label class="sb-pilih"><input type="checkbox" id="jumlah"><span>Jumlah lelaki dan perempuan</span></label>
+        </div>
+      </section>
+      <section class="tp-kad">
+        <div class="tajuk"><h2>Lajur</h2></div>
+        <p class="sb-nota">Tanda maklumat yang perlu. Semua label boleh diubah.</p>
+        <div class="pg-lajur" id="lajur"></div>
+        <p class="sb-nota" id="notaLajur" hidden></p>
+        <div><button type="button" class="tp-btn" id="tambahLajur">+ Tambah lajur sendiri</button></div>
+      </section>
+      <section class="tp-kad">
+        <div class="sb-baris">
+          <label class="sb-med">Susun ikut<select id="susun"><option value="nama">Nama (A–Z)</option><option value="lp">Lelaki dahulu, kemudian nama</option><option value="pl">Perempuan dahulu, kemudian nama</option></select></label>
+          <label class="sb-med">Halaman A4<select id="halaman"><option value="auto">Automatik</option><option value="p">Menegak</option><option value="l">Melintang</option></select></label>
+        </div>
+        <details class="lipat"><summary>Pilih nama yang dimasukkan <span class="sb-nota" id="bilNama"></span></summary><div class="dalam" id="nama"></div></details>
+        <div><button type="button" class="tp-btn kecil" id="asal">Kembali ke tetapan asal</button></div>
+      </section>
+    </div>
+    <aside class="tp-kad pg-pra">
+      <div class="tajuk"><h2>Pratonton</h2><span id="bilHalaman"></span></div>
+      <div class="pg-bekas"><div class="pg-kertas" id="kertas"></div></div>
+      <button type="button" class="tp-btn isi besar" id="btnPdf">Jana PDF</button>
+      <div class="sb-alat"><button type="button" class="tp-btn" id="btnKongsi" hidden>Kongsi</button><button type="button" class="tp-btn" id="btnDrive">Simpan ke Google Drive</button></div>
+    </aside>
+  </div>
+
+  <section class="tp-kad" id="maklumat" hidden>
+    <div class="tajuk"><h2>Jantina dan no. kad pengenalan</h2></div>
+    <p class="sb-nota" id="notaMaklumat"></p>
+    <div class="sb-baris"><label class="sb-med besar">Senarai<select id="mkSenarai"></select></label><button type="button" class="tp-btn" id="mkTampal">Tampal daripada Excel</button></div>
+    <div class="pg-isi" id="mkIsi"></div>
+    <div class="pg-simpan"><span class="sb-nota" id="mkStatus" role="status"></span><button type="button" class="tp-btn isi" id="mkSimpan" disabled>Simpan</button></div>
+  </section>
+
+  <footer>CikguHub · by Vyrvo · Aplikasi percuma</footer>
+</div>
+
+<dialog class="tp-dlg pg-dlg" id="dlgTampal" aria-labelledby="tjTampal"><form id="fTampal">
+  <h2 id="tjTampal">Tampal daripada Excel</h2>
+  <p class="sb-nota">Salin lajur <b>nama</b> dan <b>no. KP</b> dari Excel, kemudian tampal di sini. Lajur jantina boleh disertakan. Nama dipadankan dengan senarai yang sedang dibuka.</p>
+  <textarea id="teksTampal" rows="9" aria-label="Senarai nama dan no. KP" placeholder="ALI BIN ABU&#9;180101-13-0001&#10;SITI BINTI ALI&#9;180202-13-0002"></textarea>
+  <p class="sb-nota" id="hasilTampal" aria-live="polite"></p>
+  <div class="aksi"><button type="button" class="tp-btn" id="btlTampal">Batal</button><button type="submit" class="tp-btn isi" id="okTampal" disabled>Masukkan</button></div>
+</form></dialog>
+<div class="sb-mesej" id="mesej" role="status"></div>
+<script type="module" src="js/pengurusan.js?v=1"></script>
+</body>
+</html>
