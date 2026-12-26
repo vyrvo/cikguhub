@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Substitution — CikguHub</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#075985">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/navbawah.css?v=1">
+<link rel="stylesheet" href="css/utama.css?v=5">
+<link rel="stylesheet" href="css/tempahan.css?v=1">
+<link rel="stylesheet" href="css/substitution.css?v=1">
+<script src="js/gerak.js?v=1" defer></script>
+</head>
+<body class="sb">
+<div class="wrap">
+  <header class="hd">
+    <a class="logo" href="index.html" aria-label="CikguHub by Vyrvo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 22C24 16 14 16 7 18V50C14 48 24 48 31 54Z" fill="#6D28D9"/><path d="M33 22C40 16 50 16 57 18V50C50 48 40 48 33 54Z" fill="#A78BFA"/><circle cx="32" cy="10" r="6" fill="#F59E0B"/></svg>
+      <span class="txt"><b>Cikgu<span>Hub</span></b><small>by Vyrvo</small></span>
+    </a>
+    <a class="balik" href="index.html">← Utama</a>
+    <div class="user" id="user" style="display:none;margin-left:auto"><span class="avatar" id="avatarKecil" aria-hidden="true"></span></div>
+  </header>
+
+  <section class="tp-hero">
+    <div class="tp-tajuk"><span class="tp-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20v-1a5 5 0 0 1 5-5h2M15 13h7M19 10l3 3-3 3M22 19h-7M18 16l-3 3 3 3"/></svg></span><div><h1>Substitution</h1><p id="subTajuk">Jadual guru ganti harian</p></div></div>
+    <div class="tp-nav" role="tablist" aria-label="Menu Substitution">
+      <button type="button" class="tp-btn" role="tab" data-tab="jana" aria-selected="true">Jana</button>
+      <button type="button" class="tp-btn" role="tab" data-tab="minggu" aria-selected="false">Rekod minggu</button>
+      <button type="button" class="tp-btn" role="tab" data-tab="tetapan" aria-selected="false" hidden>Tetapan</button>
+      <button type="button" class="tp-btn" role="tab" data-tab="panduan" aria-selected="false">Panduan</button>
+    </div>
+  </section>
+  <p class="tp-notis tak-cetak" id="notis" role="status" hidden></p>
+  <section class="tp-kad tak-cetak" id="memuat"><p class="kosong">Memuatkan jadual waktu…</p></section>
+
+  <div id="jana" class="sb-lajur" hidden>
+    <div class="sb-dua tak-cetak">
+      <div class="sb-lajur">
+        <section class="tp-kad">
+          <div class="tajuk"><h2>Guru tidak hadir</h2></div>
+          <div class="sb-baris"><label class="sb-med kecil">Tarikh<input type="date" id="tarikh"></label><span class="sb-hari" id="hari"></span><label class="sb-med besar">Tambah guru<select id="pilihTh"></select></label></div>
+          <div class="sb-info" id="adaRekod" hidden></div>
+          <div class="sb-info kuning" id="modKemas" hidden></div>
+          <div class="sb-senarai" id="senaraiTh"></div>
+          <datalist id="sebabTh"><option>MC</option><option>CRK</option><option>CUTI</option><option>KURSUS</option><option>UPDLP</option><option>MESYUARAT</option><option>URUSAN RASMI</option><option>PROGRAM LUAR</option></datalist>
+        </section>
+        <section class="tp-kad">
+          <div class="tajuk"><h2>Keadaan lain hari ini</h2><span>jika ada</span></div>
+          <details class="lipat"><summary>Program sekolah <span class="sb-bil" id="bilProgram" hidden></span></summary><div class="dalam"><p class="sb-nota">Kelas yang terlibat dengan program tidak perlu guru ganti pada masa itu.</p>
+            <div class="sb-baris"><label class="sb-med besar">Nama program<input id="pgNama" maxlength="80" placeholder="cth. Ceramah motivasi"></label><label class="sb-med kecil">Dari<select id="pgDari"></select></label><label class="sb-med kecil">Hingga<select id="pgHingga"></select></label></div>
+            <div class="sb-alat"><button type="button" class="tp-btn kecil" id="pgSemua">Semua kelas</button><button type="button" class="tp-btn kecil" id="pgKosong">Kosongkan</button></div>
+            <div class="sb-cip" id="pgKelas"></div>
+            <label class="sb-pilih"><input type="radio" name="pgBebas" value="0" checked><span>Guru turut bertugas bersama program<small>Guru mengiringi kelas dan tidak diberi teach-in.</small></span></label>
+            <label class="sb-pilih"><input type="radio" name="pgBebas" value="1"><span>Guru dibebaskan untuk teach-in<small>Kelas diuruskan oleh pihak program.</small></span></label>
+            <div><button type="button" class="tp-btn isi" id="pgTambah">Tambah program</button></div><div class="sb-senarai" id="senaraiPg"></div></div></details>
+          <details class="lipat"><summary>Permohonan tidak diberi teach-in <span class="sb-bil" id="bilTahan" hidden></span></summary><div class="dalam"><p class="sb-nota">Untuk guru yang hadir tetapi ada urusan pada masa tertentu. Untuk tarikh ini sahaja.</p>
+            <div class="sb-baris"><label class="sb-med besar">Guru<select id="thGuru"></select></label><label class="sb-med kecil">Dari<select id="thDari"></select></label><label class="sb-med kecil">Hingga<select id="thHingga"></select></label><label class="sb-med">Sebab (pilihan)<input id="thSebab" maxlength="100"></label></div>
+            <div><button type="button" class="tp-btn isi" id="thTambah">Tambah permohonan</button></div><div class="sb-senarai" id="senaraiTahan"></div></div></details>
+          <details class="lipat"><summary>Jual beli masa <span class="sb-bil" id="bilJb" hidden></span></summary><div class="dalam"><p class="sb-nota">Kelas guru asal diambil alih oleh guru lain atas persetujuan bersama. Untuk tarikh ini sahaja.</p>
+            <div class="sb-baris"><label class="sb-med besar">Guru asal<select id="jbAsal"></select></label><label class="sb-med kecil">Dari<select id="jbDari"></select></label><label class="sb-med kecil">Hingga<select id="jbHingga"></select></label><label class="sb-med besar">Diambil alih oleh<select id="jbAmbil"></select></label></div>
+            <label class="sb-pilih"><input type="checkbox" id="jbBebas"><span>Guru asal boleh diberi teach-in pada masa itu<small>Jika tidak ditanda, guru asal tidak dipilih dalam masa yang dijual.</small></span></label>
+            <div><button type="button" class="tp-btn isi" id="jbTambah">Tambah jual beli</button></div><div class="sb-senarai" id="senaraiJb"></div></div></details>
+        </section>
+        <section class="tp-kad">
+          <details class="lipat" id="kotakTetapan"><summary>Tetapan pemilihan guru ganti</summary><div class="dalam" id="borangTetapan">
+            <p class="sb-nota" id="notaMasa"></p>
+            <b>Had teach-in sehari, ikut masa mengajar guru hari itu</b>
+            <p class="sb-info kuning" id="notaJumaat" hidden>Hari Jumaat: guru yang mengajar 4 masa ke atas tidak diberi teach-in.</p>
+            <div class="sb-had"><label class="sb-med">2 masa ke bawah<select id="tier2"><option value="0">0 masa</option><option value="1">1 masa</option><option value="2">2 masa</option><option value="3">3 masa</option></select></label><label class="sb-med">3 masa<select id="tier3"><option value="0">0 masa</option><option value="1">1 masa</option><option value="2">2 masa</option><option value="3">3 masa</option></select></label><label class="sb-med">4 masa<select id="tier4"><option value="0">0 masa</option><option value="1">1 masa</option><option value="2">2 masa</option><option value="3">3 masa</option></select></label><label class="sb-med">5 masa<select id="tier5"><option value="0">0 masa</option><option value="1">1 masa</option><option value="2">2 masa</option><option value="3">3 masa</option></select></label><label class="sb-med">6 masa<select id="tier6"><option value="0">0 masa</option><option value="1">1 masa</option><option value="2">2 masa</option><option value="3">3 masa</option></select></label><label class="sb-med">7 masa ke atas<select id="tier7"><option value="0">0 masa</option><option value="1">1 masa</option><option value="2">2 masa</option><option value="3">3 masa</option></select></label></div>
+            <b>Guru fleksibel (Pemulihan, Bimbingan dan Kaunseling)</b>
+            <div class="sb-baris"><label class="sb-med kecil">Maksimum sehari<select id="flexMax"><option value="0">0 masa</option><option value="1">1 masa</option><option value="2">2 masa</option><option value="3">3 masa</option><option value="4">4 masa</option></select></label></div>
+            <details><summary>Senarai guru fleksibel <span class="sb-bil" id="bilFlex"></span></summary><div class="dalam"><div class="sb-nama" id="namaFlex"></div></div></details>
+            <b>Pentadbir</b>
+            <div class="sb-baris"><label class="sb-med">Penglibatan<select id="adm"><option value="0">Tidak dilibatkan</option><option value="1">Maksimum 1 masa</option><option value="2">Maksimum 2 masa</option></select></label></div>
+            <details><summary>Senarai pentadbir <span class="sb-bil" id="bilAdm"></span></summary><div class="dalam"><div class="sb-nama" id="namaAdm"></div></div></details>
+            <b>Peraturan lain</b>
+            <label class="sb-pilih"><input type="checkbox" id="noConsec"><span>Elakkan mengajar 3 masa atau lebih berturut-turut<small>Waktu rehat dikira sebagai pemisah.</small></span></label>
+            <label class="sb-pilih"><input type="checkbox" id="noAdjacent"><span>Elakkan teach-in bersambung dengan kelas asal guru<small>Tidak diberi sejurus sebelum atau selepas kelas sendiri.</small></span></label>
+            <label class="sb-pilih"><input type="checkbox" id="noReliefRun"><span>Elakkan teach-in berturut-turut<small>Terpakai juga kepada guru fleksibel.</small></span></label>
+            <label class="sb-pilih"><input type="checkbox" id="weekFair"><span>Utamakan guru yang belum teach-in minggu ini<small>Dibaca daripada rekod yang disimpan pada hari lain dalam minggu yang sama.</small></span></label>
+            <label class="sb-pilih"><input type="checkbox" id="splitKolab"><span>Benarkan kelas kolaborasi dipecahkan<small>Seorang guru dilepaskan ke kelas lain, pasangannya meneruskan kelas.</small></span></label>
+            <div class="sb-info" id="simpanSekolahW" hidden><span>Perubahan di sini untuk sesi ini sahaja.</span><button type="button" class="tp-btn kecil" id="simpanSekolah">Jadikan tetapan sekolah</button></div>
+            <p class="sb-nota" id="notaSesi" hidden>Perubahan di sini untuk sesi ini sahaja. Tetapan asal sekolah ditentukan oleh admin atau penyelaras.</p>
+          </div></details>
+        </section>
+      </div>
+      <aside class="tp-kad sb-sisi">
+        <div class="tajuk"><h2>Jana jadual</h2></div>
+        <div class="sb-angka"><div><b id="kiraTh">0</b><span>guru tidak hadir</span></div><div><b id="kiraMasa">0</b><span>masa kelas</span></div></div>
+        <label class="sb-med">Disediakan oleh<select id="oleh"></select></label>
+        <button type="button" class="tp-btn isi besar" id="btnJana">Jana jadual</button>
+        <button type="button" class="tp-btn" id="btnTambah">Tambah guru, kekalkan jadual</button>
+        <button type="button" class="tp-btn" id="btnSemula">Susun semula semuanya</button>
+        <p class="sb-nota">Dua butang terakhir mengubah jadual yang sedang dipaparkan atau yang sudah disimpan bagi tarikh ini.</p>
+      </aside>
+    </div>
+
+    <section class="tp-kad untuk-slip" id="kadSlip" hidden>
+      <div class="tajuk tak-cetak"><h2 id="tajukSlip">Jadual teach-in</h2></div>
+      <div class="sb-alat tak-cetak"><button type="button" class="tp-btn isi" id="btnSimpan">Simpan rekod</button><button type="button" class="tp-btn" id="btnSalin">Salin teks WhatsApp</button><button type="button" class="tp-btn" id="btnPdf">Muat turun PDF</button><button type="button" class="tp-btn" id="btnDrive">Simpan ke Google Drive</button><button type="button" class="tp-btn" id="btnCetak">Cetak slip</button><button type="button" class="tp-btn" id="btnCetakGrid">Cetak grid</button></div>
+      <p class="sb-info tak-cetak" id="statusSimpan" role="status" hidden></p>
+      <div class="sb-angka tak-cetak" id="angka"></div>
+      <div class="sb-info kuning tak-cetak" id="petua" hidden></div>
+      <div class="slips" id="slips"></div>
+      <div class="sb-makluman" id="makluman"></div>
+      <p class="sb-oleh" id="disediakan"></p>
+    </section>
+    <section class="tp-kad tak-cetak" id="kadSenarai" hidden>
+      <div class="tajuk"><h2>Tukar guru ganti</h2></div>
+      <p class="sb-nota">Pilihan menunjukkan guru yang lapang pada masa itu, beban mereka, dan sebab jika guru itu di luar tetapan.</p>
+      <div class="rl-w"><table class="rl" id="tukar"></table></div>
+    </section>
+    <section class="tp-kad untuk-grid" id="kadGrid" hidden>
+      <div class="tajuk tak-cetak"><h2>Grid semua guru</h2></div>
+      <div class="cetak-tajuk" id="cetakGrid"></div>
+      <div class="grid-w"><table class="g" id="grid"></table></div>
+      <div class="petunjuk"><span><i class="c-ajar"></i>Kelas biasa</span><span><i class="c-ganti"></i>Teach-in</span><span><i class="c-th"></i>Kelas guru tidak hadir</span><span><i class="c-prog"></i>Program</span><span><i class="c-kolab"></i>Kolaborasi, pasangan hadir</span><span><i class="c-tahan"></i>Mohon tidak diberi</span><span><i class="c-jb"></i>Jual beli masa</span><span><i class="c-sekat"></i>Sekatan</span><span><i class="c-tambah"></i>Baharu atau berubah</span><span>(P) Pentadbir</span><span>(F) Fleksibel</span><span>(PR) Praktikum</span></div>
+    </section>
+  </div>
+
+  <section class="tp-kad" id="minggu" hidden>
+    <div class="tajuk tak-cetak"><h2>Rekod minggu</h2></div>
+    <div class="sb-baris tak-cetak"><label class="sb-med besar">Minggu<select id="mgPilih"></select></label><label class="sb-med">Susun<select id="mgSusun"><option value="nama">Nama</option><option value="jumlah">Paling banyak teach-in</option></select></label><button type="button" class="tp-btn" id="mgCetak">Cetak</button></div>
+    <div class="cetak-tajuk" id="cetakMinggu"></div>
+    <div class="sb-angka tak-cetak" id="mgAngka"></div>
+    <p class="kosong tak-cetak" id="mgMesej" hidden></p>
+    <div class="grid-w"><table class="g mg" id="mgGrid"></table></div>
+    <div id="mgTetapan" class="tak-cetak"></div>
+  </section>
+
+  <div class="sb-lajur" id="tetapan" hidden>
+    <section class="tp-kad"><div class="tajuk"><h2>Sekolah ganti</h2></div>
+      <p class="sb-nota">Tetapkan tarikh persekolahan ganti, cth. hari Sabtu, dan jadual hari yang digunakan.</p>
+      <div class="sb-baris"><label class="sb-med kecil">Tarikh<input type="date" id="sgTarikh"></label><label class="sb-med kecil">Guna jadual hari<select id="sgIkut"></select></label><label class="sb-med besar">Catatan (pilihan)<input id="sgCatatan" maxlength="200" placeholder="cth. Ganti cuti Deepavali"></label><button type="button" class="tp-btn isi" id="sgSimpan">Simpan</button></div><div class="sb-senarai" id="senaraiSg"></div></section>
+    <section class="tp-kad"><div class="tajuk"><h2>Guru praktikum</h2></div>
+      <p class="sb-nota">Mengambil alih kelas tertentu daripada guru asal dan boleh diberi teach-in. Jika tidak hadir, guru asal mengambil semula kelas itu.</p>
+      <div class="sb-baris"><label class="sb-med besar">Nama guru praktikum<input id="prNama" maxlength="160"></label><label class="sb-med kecil">Mula<input type="date" id="prMula"></label><label class="sb-med kecil">Tamat<input type="date" id="prTamat"></label><label class="sb-med besar">Guru asal<select id="prGuru"></select></label></div><div class="sb-cip" id="prKelas"></div><div><button type="button" class="tp-btn isi" id="prSimpan">Simpan guru praktikum</button></div><div class="sb-senarai" id="senaraiPr"></div></section>
+    <section class="tp-kad"><div class="tajuk"><h2>Pelepasan kelas</h2></div>
+      <p class="sb-nota">Guru dibebaskan daripada kelas tertentu. Guru itu boleh diberi teach-in pada masa berkenaan, dan kelasnya diberi guru ganti.</p>
+      <div class="sb-baris"><label class="sb-med besar">Guru<select id="plGuru"></select></label><label class="sb-med kecil">Mula (pilihan)<input type="date" id="plMula"></label><label class="sb-med kecil">Tamat (pilihan)<input type="date" id="plTamat"></label><label class="sb-med besar">Sebab<input id="plSebab" maxlength="200"></label></div><div class="sb-cip" id="plKelas"></div><div><button type="button" class="tp-btn isi" id="plSimpan">Simpan pelepasan</button></div><div class="sb-senarai" id="senaraiPl"></div></section>
+    <section class="tp-kad" id="kadSekat" hidden><div class="tajuk"><h2>Sekatan teach-in</h2><span>admin sahaja</span></div>
+      <p class="sb-nota">Guru tidak dipilih pada masa ini, dan masa sekatan dikira sebagai beban. Guru lain tidak nampak sebabnya.</p>
+      <div class="sb-baris"><label class="sb-med besar">Guru<select id="skGuru"></select></label><label class="sb-med kecil">Bila<select id="skBila"></select></label><label class="sb-med kecil" id="skTarikhW" hidden>Tarikh<input type="date" id="skTarikh"></label><label class="sb-med kecil">Dari<input type="time" id="skMula" step="300" value="07:00"></label><label class="sb-med kecil">Hingga<input type="time" id="skTamat" step="300" value="08:00"></label><label class="sb-med besar">Sebab<input id="skSebab" maxlength="200" placeholder="cth. Bertugas di kantin"></label><button type="button" class="tp-btn isi" id="skSimpan">Tambah</button></div><div class="sb-senarai" id="senaraiSk"></div></section>
+    <section class="tp-kad" id="kadPenyelaras" hidden><div class="tajuk"><h2>Penyelaras teach-in</h2><span>admin sahaja</span></div>
+      <p class="sb-nota">Penyelaras boleh mengurus sekolah ganti, guru praktikum, pelepasan kelas dan tetapan sekolah. Akses lain dalam CikguHub tidak berubah.</p>
+      <div class="sb-nama" id="namaPenyelaras"></div></section>
+  </div>
+
+  <section class="tp-kad" id="panduan" hidden><div class="tajuk"><h2>Panduan</h2></div><div class="panduan">
+    <details class="lipat" open><summary>Menjana jadual hari ini</summary><div class="dalam"><ol><li>Pilih tarikh. Semak hari dan waktu yang tertera.</li><li>Tambah guru yang tidak hadir. Pilih Seharian atau Beberapa masa, kemudian isi sebab.</li><li>Daftar program, permohonan atau jual beli masa jika ada.</li><li>Pilih nama penyedia, kemudian tekan <b>Jana jadual</b>.</li><li>Pastikan <b>Tidak terisi</b> ialah 0.</li><li>Tekan <b>Simpan rekod</b>, kemudian salin teks WhatsApp, cetak atau muat turun PDF.</li></ol><p>Setiap kali Jana ditekan, sistem mencuba 40 susunan dan memilih yang paling sedikit masa kosong serta paling sekata. Tekan sekali lagi untuk susunan lain.</p></div></details>
+    <details class="lipat"><summary>Siapa dipilih dahulu</summary><div class="dalam"><ol><li>Guru yang belum teach-in minggu ini</li><li>Guru yang mengajar 4 masa atau kurang hari itu</li><li>Guru yang mengajar 5 masa</li><li>Guru fleksibel (Pemulihan, Bimbingan dan Kaunseling)</li><li>Guru yang mengajar 6 masa atau lebih</li><li>Pentadbir, jika dibenarkan</li><li>Guru kolaborasi yang dilepaskan, jika dibenarkan</li></ol><p>Jika masih ada masa kosong, keutamaan mingguan dilonggarkan dahulu, kemudian diabaikan. Jika had guru 6 masa boleh membantu, sistem mencadangkannya dan tidak mengubahnya sendiri.</p><p>Waktu 15 minit dikira separuh masa dalam beban mengajar. Contohnya, 3 masa dan satu waktu 15 minit dikira 3 masa.</p></div></details>
+    <details class="lipat"><summary>Jadual sudah diedar, ada perubahan</summary><div class="dalam"><table><tr><td>Tambah guru, kekalkan jadual</td><td>Untuk guru yang perlu keluar kemudian. Tugasan sedia ada kekal, dan yang baharu ditanda TAMBAHAN. Teks WhatsApp hanya menyenaraikan tambahan.</td></tr><tr><td>Susun semula semuanya</td><td>Untuk banyak perubahan. Semua masa disusun semula, dan yang berbeza ditanda BERUBAH.</td></tr></table><p>Simpan rekod semula selepas itu. Rekod hari yang sama akan diganti.</p></div></details>
+    <details class="lipat"><summary>Ada masa TIADA GURU</summary><div class="dalam"><p>Cuba ikut turutan ini, dan jana semula selepas setiap langkah:</p><ol><li>Tekan Jana sekali lagi.</li><li>Pilih sendiri dalam Tukar guru ganti.</li><li>Naikkan had guru fleksibel.</li><li>Nyahtanda peraturan berturut-turut satu demi satu.</li><li>Naikkan had teach-in, cth. guru 3 masa daripada 1 kepada 2.</li><li>Libatkan pentadbir atau benarkan kelas kolaborasi dipecahkan.</li></ol></div></details>
+    <details class="lipat"><summary>Membaca slip</summary><div class="dalam"><table><tr><td>CIKGU NAMA</td><td>Guru ganti. Guru Bahasa Arab dan Pendidikan Islam ditulis USTAZ atau USTAZAH.</td></tr><tr><td>KOLABORASI</td><td>Kelas dua guru. Pasangan hadir, jadi maklumkan dia sahaja.</td></tr><tr><td>Nama program</td><td>Kelas berada dalam program pada masa itu.</td></tr><tr><td>GURU ASAL</td><td>Guru asal mengambil semula kelas guru praktikum.</td></tr><tr><td>TIADA GURU</td><td>Tiada guru yang memenuhi tetapan.</td></tr></table></div></details>
+    <details class="lipat"><summary>Untuk admin dan penyelaras</summary><div class="dalam"><p>Tab Tetapan mengurus sekolah ganti, guru praktikum, pelepasan kelas, sekatan dan penyelaras. Had, senarai pentadbir dan guru fleksibel diubah dalam tab Jana, kemudian tekan <b>Jadikan tetapan sekolah</b>.</p></div></details>
+  </div></section>
+
+  <footer>CikguHub · by Vyrvo · Aplikasi percuma</footer>
+</div>
+<div class="sb-mesej" id="mesej" role="status"></div>
+<script type="module" src="js/substitution.js?v=1"></script>
+</body>
+</html>
