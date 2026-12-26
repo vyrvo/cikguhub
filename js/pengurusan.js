@@ -56,8 +56,8 @@ const paparKp = kp => /^\d{12}$/.test(kp) ? `${kp.slice(0, 6)}-${kp.slice(6, 8)}
 
 // ---------- tetapan (diingat dalam pelayar ini; tiada data murid) ----------
 const MEDAN = {
-  murid: { nama: ['Nama murid'], jantina: ['Jantina', 17], no_kp: ['No. KP', 33], no_murid: ['No. murid', 28], kelas: ['Kelas', 30] },
-  guru: { nama: ['Nama guru'], jantina: ['Jantina', 17], no_kp: ['No. KP', 33], emel: ['Emel', 58], kelas: ['Guru kelas', 30], subjek: ['Subjek', 40] }
+  murid: { nama: ['Nama murid'], jantina: ['Jantina'], no_kp: ['No. KP'], no_murid: ['No. murid'], kelas: ['Kelas'] },
+  guru: { nama: ['Nama guru'], jantina: ['Jantina'], no_kp: ['No. KP'], emel: ['Emel'], kelas: ['Guru kelas'], subjek: ['Subjek'] }
 };
 const SAIZ = { kecil: 16, sederhana: 28, besar: 46 }, AWAL = { nama: 1, jantina: 1 };
 const asal = j => ({ tajuk: j === 'murid' ? 'SENARAI NAMA MURID' : 'SENARAI NAMA GURU', tajuk2: '', logo: true, sekolah: true, guruKelas: true, jumlah: true, susun: 'nama', halaman: 'auto',
@@ -98,15 +98,65 @@ function nilai(k, o) {
   if (k === 'kelas') return jenis === 'murid' ? namaKelas.get(o.kelas_id) ?? '' : o.kelas;
   return o[k] ?? ''; // lajur sendiri: kosong untuk ditulis
 }
-// lebar lajur (mm) dan arah halaman
-function reka() {
-  const t = T[jenis], lj = t.lajur.filter(x => x.on || x.k === 'nama');
-  const lebar = x => Math.max(x.saiz ? SAIZ[x.saiz] : MEDAN[jenis][x.k][1], ...x.label.split(/\s+/).map(w => Math.min(w.length, 22) * 2.1 + 4));
-  const lain = lj.filter(x => x.k !== 'nama').reduce((n, x) => n + lebar(x), 0);
-  const melintang = t.halaman === 'l' || (t.halaman === 'auto' && 170 - lain < 50), W = melintang ? 267 : 180, had = W - 10 - 50, tetap = lj.some(x => x.k === 'jantina') ? lebar(lj.find(x => x.k === 'jantina')) : 0; // Jantina tidak dikecilkan
-  const kecil = lain > had ? (had - tetap) / (lain - tetap) : 1, w = x => x.k === 'jantina' ? lebar(x) : lebar(x) * kecil;
-  return { melintang, W, L: melintang ? 297 : 210, H: melintang ? 210 : 297, sempit: kecil < .75, bil: 10,
-    lajur: lj.map(x => ({ ...x, w: x.k === 'nama' ? W - 10 - tetap - (lain - tetap) * kecil : w(x) })) };
+// fon PDF standard hanya ada aksara Latin
+const latin = t => String(t).replace(/[‘’ʼ`´]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').normalize('NFC').replace(/[^\x20-\xFF]/g, c => c.normalize('NFD').replace(/[^\x20-\xFF]/g, '') || '?');
+// ---------- susun atur: lebar lajur ikut isi, satu kelas satu halaman ----------
+// lebar aksara Helvetica (per 1000), ASCII 32–126, supaya pratonton dan PDF dikira dengan ukuran yang sama
+const HV = '278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584'.split(' ').map(Number);
+const ukur = (t, fon, tebal) => { let n = 0; for (const c of t) n += HV[c.charCodeAt(0) - 32] ?? 667; return n / 1000 * fon * .3528 * (tebal ? 1.08 : 1); };
+function bungkus(t, w, fon, tebal) { // pecahkan teks kepada baris yang muat dalam w mm
+  const out = ['']; let i = 0;
+  for (let k of t.split(' ')) {
+    const cuba = out[i] ? out[i] + ' ' + k : k;
+    if (ukur(cuba, fon, tebal) <= w) { out[i] = cuba; continue; }
+    if (out[i]) out[++i] = '';
+    while (ukur(k, fon, tebal) > w && k.length > 1) { let n = k.length - 1; while (n > 1 && ukur(k.slice(0, n), fon, tebal) > w) n--; out[i] = k.slice(0, n); k = k.slice(n); out[++i] = ''; }
+    out[i] = k;
+  }
+  return out;
+}
+const M = 15, A = 12, B = 12, TEPI = 1.2, BIL = 9, NO_KP = 26, HAD = { subjek: 46, kelas: 34 }, tinggiGaris = f => f * .3528 * 1.15;
+function tinggiKepala(g, W) { // mm dari tepi atas hingga jadual
+  const h = kepala(g), wk = W - Math.max(0, ...h.kanan.map(t => ukur(t, 10, true))) - 5;
+  const kep = Math.max(h.baris.reduce((n, [t, z]) => n + bungkus(latin(t), W - (h.logo ? 44 : 0), z, true).length * 5.8, 0) + 3, h.logo ? 22 : 0);
+  return { ...h, wk, kep, y: A + kep + Math.max(h.kiri.reduce((n, t) => n + bungkus(latin(t), wk, 10, true).length, 0), h.kanan.length) * 4.6 + 1.6 };
+}
+function reka(G) {
+  const t = T[jenis], lj = t.lajur.filter(x => x.on || x.k === 'nama'), semuaOrang = G.flatMap(g => g.orang);
+  const isi = lj.map(x => x.saiz ? [] : [...new Set(semuaOrang.map(o => latin(nilai(x.k, o))))]);
+  const cuba = (melintang, fon, balut) => {
+    const W = melintang ? 267 : 180, H = melintang ? 210 : 297;
+    const w = lj.map((x, i) => {
+      const label = Math.max(...latin(x.label).split(' ').map(k => ukur(k, fon, true)));
+      const nyata = isi[i].reduce((m, v) => Math.max(m, ukur(v, fon)), x.k === 'no_kp' ? NO_KP * fon / 10 : 0);
+      return 2 * TEPI + .6 + Math.max(label, x.saiz ? SAIZ[x.saiz] - 3 : x.k === 'nama' ? nyata : Math.min(nyata, HAD[x.k] ?? 90));
+    });
+    const n = lj.findIndex(x => x.k === 'nama'), jum = () => w.reduce((a, b) => a + b, BIL); let sempit = false;
+    if (jum() > W) {
+      if (!balut) return null;
+      const lain = jum() - w[n] - BIL, ruang = W - BIL - 48;
+      if (lain > ruang) { sempit = true; const tetap = lj.reduce((a, x, i) => a + (x.k === 'jantina' ? w[i] : 0), 0), z = (ruang - tetap) / (lain - tetap); lj.forEach((x, i) => { if (i !== n && x.k !== 'jantina') w[i] *= z; }); }
+      w[n] = 0; w[n] = W - jum();
+    } else { // ruang lebih: kepada lajur sendiri (untuk menulis); jika tiada, dikongsi sama rata
+      const lebih = W - jum(), js = lj.reduce((a, x, i) => a + (x.saiz ? w[i] : 0), 0), bil = w.length;
+      lj.forEach((x, i) => { w[i] += js ? (x.saiz ? lebih * w[i] / js : 0) : lebih / bil; });
+    }
+    const garis = tinggiGaris(fon), tinggi = (sel, tebal) => Math.max(1, ...sel.map((c, i) => c ? bungkus(c, w[i] - 2 * TEPI - .3, fon, tebal).length : 1)) * garis + .7;
+    const kepalaJadual = tinggi(lj.map(x => latin(x.label)), true);
+    const baris = G.map(g => { // tinggi baris terbesar yang memuatkan satu kelas dalam satu halaman; null jika tidak muat
+      const hs = [kepalaJadual, ...g.orang.map(o => tinggi(lj.map(x => latin(nilai(x.k, o)))))], ruang = H - B - tinggiKepala(g, W).y - .5;
+      for (let b = 7.5; b >= garis + .7; b -= .05) if (hs.reduce((a, v) => a + Math.max(v, b), 0) <= ruang) return b;
+      return null;
+    });
+    return { melintang, fon, sempit, W, H, L: melintang ? 297 : 210, lajur: lj.map((x, i) => ({ ...x, w: w[i] })), baris: g => baris[G.indexOf(g)] ?? 6.5, muat: baris.every(x => x != null) };
+  };
+  let simpanan = null;
+  for (const a of { p: [false], l: [true] }[t.halaman] ?? [false, true]) for (const [f, balut] of [[10], [9.5], [9], [8.5], [8], [9, 1], [8.5, 1], [8, 1], [7.5, 1], [7, 1]]) {
+    const R = cuba(a, f, balut); if (!R) continue;
+    if (R.muat && !R.sempit) return R;
+    if (!simpanan || (!simpanan.muat && R.muat)) simpanan = R;
+  }
+  return simpanan;
 }
 function kepala(g) {
   const t = T[jenis], baris = [t.sekolah && [s.sekolah.nama.toUpperCase(), 13, 'skl'], t.tajuk.trim() && [t.tajuk.trim(), 12, ''], t.tajuk2.trim() && [t.tajuk2.trim(), 11, 't2']].filter(Boolean);
@@ -115,13 +165,11 @@ function kepala(g) {
   const kanan = [sesiSekolah && `SESI ${sesiSekolah}`, t.jumlah && `L: ${n.L}   P: ${n.P}   JUMLAH: ${g.orang.length}`].filter(Boolean);
   return { baris, kiri, kanan, logo: t.logo && logo };
 }
-const potong = (d, teks, w) => d.splitTextToSize(teks, w);
 
 // ---------- pratonton ----------
 let tPra; const pratonton = () => { clearTimeout(tPra); tPra = setTimeout(lukisPra, 60); };
 function lukisPra() {
-  const G = kumpulan(), g = G.find(x => x.orang.length), R = reka(), K = $('kertas');
-  const ada = G.filter(x => x.orang.length).length;
+  const G = kumpulan().filter(x => x.orang.length), g = G[0], R = reka(G), K = $('kertas'), ada = G.length;
   K.style.setProperty('--lebar', R.L); K.style.setProperty('--tinggi', R.H);
   for (const b of ['btnPdf', 'btnKongsi', 'btnDrive']) $(b).disabled = !g;
   $('bilHalaman').textContent = ada > 1 ? `${ada} kelas, bermula ${g.kelas.nama}` : R.melintang ? 'A4 melintang' : 'A4 menegak';
@@ -132,14 +180,15 @@ function lukisPra() {
     else if (!bolehKp()) nota.push('No. KP murid hanya boleh dilihat oleh guru kelas itu dan admin sekolah, jadi lajur ini akan kosong.');
     else if (tiada) nota.push(`${tiada} orang belum ada No. KP${admin || jenis === 'murid' ? '. Isi dalam tab Isi maklumat' : ''}.`);
   }
-  if (R.sempit) nota.push('Terlalu banyak lajur untuk satu halaman, jadi lajur dikecilkan.');
+  if (g && R.sempit) nota.push('Terlalu banyak lajur, jadi lajur dikecilkan.');
+  if (g && !R.muat) nota.push('Senarai ini terlalu panjang untuk satu halaman, jadi ia disambung ke halaman seterusnya.');
   $('notaLajur').hidden = !nota.length; $('notaLajur').textContent = nota.join(' ');
   if (!g) { K.innerHTML = `<p class="tiada">${jenis === 'murid' && !pilihan.size ? 'Pilih sekurang-kurangnya satu kelas.' : 'Tiada nama dalam senarai ini.'}</p>`; return; }
-  const h = kepala(g), kep = Math.max(h.logo ? 22 : 0, h.baris.length * 5.8 + 3), guna = R.H - 24 - kep - Math.max(h.kiri.length, h.kanan.length) * 4.6 - 3;
-  K.style.setProperty('--kep', kep); K.style.setProperty('--fon', 9.5); K.style.setProperty('--baris', Math.min(7.5, Math.max(5.4, guna / (g.orang.length + 1))));
+  const h = tinggiKepala(g, R.W);
+  K.style.setProperty('--kep', h.kep); K.style.setProperty('--fon', R.fon); K.style.setProperty('--baris', R.baris(g));
   K.innerHTML = `<div class="kep">${h.logo ? `<img src="${logo.url}" alt="">` : ''}${h.baris.map(([b, , c]) => `<div class="${c}"${h.logo ? ' style="padding:0 calc(22*var(--mm))"' : ''}>${esc(b)}</div>`).join('')}</div>
     <div class="mak"><span>${h.kiri.map(esc).join('<br>')}</span><span style="text-align:right;white-space:pre">${h.kanan.map(esc).join('<br>')}</span></div>
-    <table><colgroup><col style="width:${R.bil / R.W * 100}%">${R.lajur.map(x => `<col style="width:${x.w / R.W * 100}%">`).join('')}</colgroup>
+    <table><colgroup><col style="width:${BIL / R.W * 100}%">${R.lajur.map(x => `<col style="width:${x.w / R.W * 100}%">`).join('')}</colgroup>
     <thead><tr><th>Bil</th>${R.lajur.map(x => `<th>${esc(x.label)}</th>`).join('')}</tr></thead>
     <tbody>${g.orang.slice(0, 60).map((o, i) => `<tr><td>${i + 1}</td>${R.lajur.map(x => `<td${KIRI.has(x.k) ? ' class="ki"' : ''}>${esc(nilai(x.k, o))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
@@ -148,35 +197,23 @@ const KIRI = new Set(['nama', 'emel', 'subjek']);
 // ---------- PDF ----------
 let pustaka; const skrip = url => new Promise((ya, tak) => { const e = document.createElement('script'); e.src = url; e.onload = ya; e.onerror = () => { e.remove(); tak(new Error('sambungan internet terganggu')); }; document.head.append(e); });
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
-// fon PDF standard hanya ada aksara Latin
-const latin = t => String(t).replace(/[‘’ʼ`´]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').normalize('NFC').replace(/[^\x20-\xFF]/g, c => c.normalize('NFD').replace(/[^\x20-\xFF]/g, '') || '?');
 async function binaPdf() {
   await (pustaka ??= skrip(CDN + 'jspdf/2.5.1/jspdf.umd.min.js').then(() => skrip(CDN + 'jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')).catch(e => { pustaka = null; throw e; }));
-  const R = reka(), G = kumpulan().filter(g => g.orang.length), M = 15, A = 12, B = 12;
+  const G = kumpulan().filter(g => g.orang.length), R = reka(G);
   const d = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: R.melintang ? 'l' : 'p' });
   d.setProperties({ title: latin(T[jenis].tajuk || 'Senarai nama'), creator: 'CikguHub' });
   G.forEach((g, n) => {
     if (n) d.addPage();
-    const h = kepala(g), mula = d.getNumberOfPages(); let y = A;
+    const h = tinggiKepala(g, R.W), mula = d.getNumberOfPages(); let y = A;
     d.setFont('helvetica', 'bold'); d.setTextColor(0);
     if (h.logo) { const z = 20 / Math.max(logo.w, logo.h), w = logo.w * z, t = logo.h * z; d.addImage(logo.url, 'PNG', M, A + (20 - t) / 2, w, t, 'logo', 'FAST'); }
-    for (const [teks, saiz] of h.baris) { d.setFontSize(saiz); for (const b of potong(d, latin(teks), R.W - (h.logo ? 44 : 0))) { d.text(b, R.L / 2, y + 4, { align: 'center' }); y += 5.8; } }
-    y = Math.max(y + 3, h.logo ? A + 22 : 0);
-    d.setFontSize(10); const ky = y; let yk = ky;
+    for (const [teks, saiz] of h.baris) { d.setFontSize(saiz); for (const b of bungkus(latin(teks), R.W - (h.logo ? 44 : 0), saiz, true)) { d.text(b, R.L / 2, y + 4, { align: 'center' }); y += 5.8; } }
+    d.setFontSize(10); const ky = A + h.kep; let yk = ky;
     h.kanan.forEach((t, i) => d.text(t, R.L - M, ky + 3.5 + i * 4.6, { align: 'right' }));
-    const wk = R.W - Math.max(0, ...h.kanan.map(t => d.getTextWidth(t))) - 5;
-    for (const t of h.kiri) for (const b of potong(d, latin(t), wk)) { d.text(b, M, yk + 3.5); yk += 4.6; }
-    y = Math.max(yk, ky + h.kanan.length * 4.6) + 1.6;
-
-    // tinggi baris: sebesar mungkin supaya sekelas muat satu halaman; jika tidak muat, halaman seterusnya
-    const fon = 9.5, garis = fon * .3528 * 1.15, badan = g.orang.map((o, i) => [String(i + 1), ...R.lajur.map(x => latin(nilai(x.k, o)))]), lebar = [R.bil, ...R.lajur.map(x => x.w)];
-    const tinggi = (r, tebal) => { d.setFont('helvetica', tebal ? 'bold' : 'normal'); d.setFontSize(fon); return Math.max(...r.map((c, i) => c ? potong(d, c, lebar[i] - 2.4).length : 1)) * garis + 1.2; };
-    const tajuk = ['Bil', ...R.lajur.map(x => latin(x.label))], t0 = [tinggi(tajuk, true), ...badan.map(r => tinggi(r))], ruang = R.H - B - y;
-    const min = R.lajur.some(x => x.saiz) ? 6 : 5; // lajur sendiri perlu ruang untuk ditulis
-    let baris = 7.5; while (baris > min && t0.reduce((a, t) => a + Math.max(t, baris), 0) > ruang - .5) baris -= .1;
-    if (baris <= min && t0.reduce((a, t) => a + Math.max(t, min), 0) > ruang - .5) baris = 6.5;
-    d.autoTable({ startY: y, margin: { left: M, right: M, top: A, bottom: B }, theme: 'grid', head: [tajuk], body: badan, rowPageBreak: 'avoid',
-      styles: { font: 'helvetica', fontSize: fon, textColor: 0, lineColor: 60, lineWidth: .2, cellPadding: { vertical: .6, horizontal: 1.2 }, minCellHeight: baris, valign: 'middle', halign: 'center', overflow: 'linebreak' },
+    for (const t of h.kiri) for (const b of bungkus(latin(t), h.wk, 10, true)) { d.text(b, M, yk + 3.5); yk += 4.6; }
+    const badan = g.orang.map((o, i) => [String(i + 1), ...R.lajur.map(x => latin(nilai(x.k, o)))]), lebar = [BIL, ...R.lajur.map(x => x.w)], tajuk = ['Bil', ...R.lajur.map(x => latin(x.label))];
+    d.autoTable({ startY: h.y, margin: { left: M, right: M, top: A, bottom: B }, theme: 'grid', head: [tajuk], body: badan, rowPageBreak: 'avoid',
+      styles: { font: 'helvetica', fontSize: R.fon, textColor: 0, lineColor: 60, lineWidth: .2, cellPadding: { vertical: .3, horizontal: TEPI }, minCellHeight: R.baris(g), valign: 'middle', halign: 'center', overflow: 'linebreak' },
       headStyles: { fillColor: [229, 231, 235], textColor: 0, fontStyle: 'bold' },
       columnStyles: Object.fromEntries(lebar.map((w, i) => [i, { cellWidth: w, halign: KIRI.has(R.lajur[i - 1]?.k) ? 'left' : 'center' }])) });
     const akhir = d.getNumberOfPages();
