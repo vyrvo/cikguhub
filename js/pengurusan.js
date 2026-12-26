@@ -116,10 +116,35 @@ function bungkus(t, w, fon, tebal) { // pecahkan teks kepada baris yang muat dal
   return out;
 }
 const M = 15, A = 12, B = 12, TEPI = 1.2, BIL = 9, NO_KP = 26, HAD = { subjek: 46, kelas: 34 }, tinggiGaris = f => f * .3528 * 1.15;
-function tinggiKepala(g, W) { // mm dari tepi atas hingga jadual
-  const h = kepala(g), wk = W - Math.max(0, ...h.kanan.map(t => ukur(t, 10, true))) - 5;
-  const kep = Math.max(h.baris.reduce((n, [t, z]) => n + bungkus(latin(t), W - (h.logo ? 44 : 0), z, true).length * 5.8, 0) + 3, h.logo ? 22 : 0);
-  return { ...h, wk, kep, y: A + kep + Math.max(h.kiri.reduce((n, t) => n + bungkus(latin(t), wk, 10, true).length, 0), h.kanan.length) * 4.6 + 1.6 };
+// Kepala surat sebagai senarai lukisan (mm dari penjuru kiri atas kandungan), supaya pratonton dan PDF sentiasa sama.
+const GELAP = '#1E293B', KELABU = '#64748B', JALUR = '#F1F5F9', GARIS = '#94A3B8';
+function kepala(g, W) {
+  const t = T[jenis], teks = [], ada = t.logo && logo, x0 = ada ? 23 : 0; let y = 0;
+  const tulis = (isi, saiz, tebal, warna, jarak) => { for (const b of bungkus(latin(isi), W - x0, saiz, tebal)) { teks.push({ t: b, x: x0, y: y + saiz * .3528 * .8, saiz, tebal, warna }); y += saiz * .3528 * 1.2; } y += jarak; };
+  const tajuk = t.tajuk.trim(), tajuk2 = t.tajuk2.trim();
+  if (t.sekolah) tulis(s.sekolah.nama.toUpperCase(), 10, true, KELABU, .8);
+  if (tajuk) tulis(tajuk, ukur(latin(tajuk), 17, true) <= W - x0 ? 17 : 13, true, GELAP, .6);
+  if (tajuk2) tulis(tajuk2, 10.5, false, KELABU, 0);
+  if (ada && y < 18) { const turun = (18 - y) / 2; for (const b of teks) b.y += turun; } // teks di tengah logo
+  y = Math.max(y, ada ? 18 : 0) + (y || ada ? 3 : 0);
+
+  // jalur maklumat: label kecil di atas nilai
+  const n = { L: 0, P: 0 }; for (const o of g.orang) { const j = jantina(o); if (j) n[j]++; }
+  const sel = [g.kelas && ['KELAS', g.kelas.nama.toUpperCase()], g.kelas && t.guruKelas && ['GURU KELAS', (namaGuru.get(g.kelas.guru_id) ?? '-').toUpperCase(), 1],
+    sesiSekolah && ['SESI', String(sesiSekolah)], t.jumlah && [jenis === 'guru' ? 'JUMLAH GURU' : 'JUMLAH MURID', String(g.orang.length)], t.jumlah && ['LELAKI', String(n.L)], t.jumlah && ['PEREMPUAN', String(n.P)]].filter(Boolean);
+  let jalur = null; const sekat = [];
+  if (sel.length) {
+    const PAD = 3.5, w = sel.map(([l, v, anjal]) => anjal ? 0 : Math.max(ukur(l, 6.5, true), ukur(latin(v), 10, true)) + 2 * PAD), baki = W - w.reduce((a, b) => a + b, 0);
+    const a = sel.findIndex(x => x[2]); if (a >= 0) w[a] = baki; else sel.forEach((_, i) => { w[i] += baki / sel.length; });
+    const isi = sel.map(([, v], i) => bungkus(latin(v), w[i] - 2 * PAD, 10, true)), tinggi = 6.6 + Math.max(...isi.map(b => b.length)) * 4.2; let x = 0;
+    sel.forEach(([l], i) => {
+      if (i) sekat.push({ x, y: y + 2.2, h: tinggi - 4.4 });
+      teks.push({ t: l, x: x + PAD, y: y + 4.2, saiz: 6.5, tebal: true, warna: KELABU });
+      isi[i].forEach((b, j) => teks.push({ t: b, x: x + PAD, y: y + 8.6 + j * 4.2, saiz: 10, tebal: true, warna: GELAP })); x += w[i];
+    });
+    jalur = { y, h: tinggi }; y += tinggi + 3;
+  }
+  return { teks, jalur, sekat, logo: ada, tinggi: y };
 }
 function reka(G) {
   const t = T[jenis], lj = t.lajur.filter(x => x.on || x.k === 'nama'), semuaOrang = G.flatMap(g => g.orang);
@@ -144,7 +169,7 @@ function reka(G) {
     const garis = tinggiGaris(fon), tinggi = (sel, tebal) => Math.max(1, ...sel.map((c, i) => c ? bungkus(c, w[i] - 2 * TEPI - .3, fon, tebal).length : 1)) * garis + .7;
     const kepalaJadual = tinggi(lj.map(x => latin(x.label)), true);
     const baris = G.map(g => { // tinggi baris terbesar yang memuatkan satu kelas dalam satu halaman; null jika tidak muat
-      const hs = [kepalaJadual, ...g.orang.map(o => tinggi(lj.map(x => latin(nilai(x.k, o)))))], ruang = H - B - tinggiKepala(g, W).y - .5;
+      const hs = [kepalaJadual, ...g.orang.map(o => tinggi(lj.map(x => latin(nilai(x.k, o)))))], ruang = H - B - A - kepala(g, W).tinggi - .5;
       for (let b = 7.5; b >= garis + .7; b -= .05) if (hs.reduce((a, v) => a + Math.max(v, b), 0) <= ruang) return b;
       return null;
     });
@@ -158,14 +183,6 @@ function reka(G) {
   }
   return simpanan;
 }
-function kepala(g) {
-  const t = T[jenis], baris = [t.sekolah && [s.sekolah.nama.toUpperCase(), 13, 'skl'], t.tajuk.trim() && [t.tajuk.trim(), 12, ''], t.tajuk2.trim() && [t.tajuk2.trim(), 11, 't2']].filter(Boolean);
-  const n = { L: 0, P: 0 }; for (const o of g.orang) { const j = jantina(o); if (j) n[j]++; }
-  const kiri = [g.kelas && `KELAS: ${g.kelas.nama.toUpperCase()}`, g.kelas && t.guruKelas && `GURU KELAS: ${(namaGuru.get(g.kelas.guru_id) ?? '').toUpperCase()}`].filter(Boolean);
-  const kanan = [sesiSekolah && `SESI ${sesiSekolah}`, t.jumlah && `L: ${n.L}   P: ${n.P}   JUMLAH: ${g.orang.length}`].filter(Boolean);
-  return { baris, kiri, kanan, logo: t.logo && logo };
-}
-
 // ---------- pratonton ----------
 let tPra; const pratonton = () => { clearTimeout(tPra); tPra = setTimeout(lukisPra, 60); };
 function lukisPra() {
@@ -184,10 +201,10 @@ function lukisPra() {
   if (g && !R.muat) nota.push('Senarai ini terlalu panjang untuk satu halaman, jadi ia disambung ke halaman seterusnya.');
   $('notaLajur').hidden = !nota.length; $('notaLajur').textContent = nota.join(' ');
   if (!g) { K.innerHTML = `<p class="tiada">${jenis === 'murid' && !pilihan.size ? 'Pilih sekurang-kurangnya satu kelas.' : 'Tiada nama dalam senarai ini.'}</p>`; return; }
-  const h = tinggiKepala(g, R.W);
-  K.style.setProperty('--kep', h.kep); K.style.setProperty('--fon', R.fon); K.style.setProperty('--baris', R.baris(g));
-  K.innerHTML = `<div class="kep">${h.logo ? `<img src="${logo.url}" alt="">` : ''}${h.baris.map(([b, , c]) => `<div class="${c}"${h.logo ? ' style="padding:0 calc(22*var(--mm))"' : ''}>${esc(b)}</div>`).join('')}</div>
-    <div class="mak"><span>${h.kiri.map(esc).join('<br>')}</span><span style="text-align:right;white-space:pre">${h.kanan.map(esc).join('<br>')}</span></div>
+  const h = kepala(g, R.W), mm = n => `calc(${n.toFixed(2)}*var(--mm))`;
+  K.style.setProperty('--kep', h.tinggi); K.style.setProperty('--fon', R.fon); K.style.setProperty('--baris', R.baris(g));
+  K.innerHTML = `<div class="kep">${h.logo ? `<img src="${logo.url}" alt="">` : ''}${h.jalur ? `<i class="jalur" style="top:${mm(h.jalur.y)};height:${mm(h.jalur.h)}"></i>` : ''}${h.sekat.map(x => `<i class="sekat" style="left:${mm(x.x)};top:${mm(x.y)};height:${mm(x.h)}"></i>`).join('')}
+    ${h.teks.map(x => `<span style="left:${mm(x.x)};top:${mm(x.y - x.saiz * .3528 * .85)};font-size:${mm(x.saiz * .3528)};color:${x.warna}${x.tebal ? ';font-weight:700' : ''}">${esc(x.t)}</span>`).join('')}</div>
     <table><colgroup><col style="width:${BIL / R.W * 100}%">${R.lajur.map(x => `<col style="width:${x.w / R.W * 100}%">`).join('')}</colgroup>
     <thead><tr><th>Bil</th>${R.lajur.map(x => `<th>${esc(x.label)}</th>`).join('')}</tr></thead>
     <tbody>${g.orang.slice(0, 60).map((o, i) => `<tr><td>${i + 1}</td>${R.lajur.map(x => `<td${KIRI.has(x.k) ? ' class="ki"' : ''}>${esc(nilai(x.k, o))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -204,20 +221,18 @@ async function binaPdf() {
   d.setProperties({ title: latin(T[jenis].tajuk || 'Senarai nama'), creator: 'CikguHub' });
   G.forEach((g, n) => {
     if (n) d.addPage();
-    const h = tinggiKepala(g, R.W), mula = d.getNumberOfPages(); let y = A;
-    d.setFont('helvetica', 'bold'); d.setTextColor(0);
-    if (h.logo) { const z = 20 / Math.max(logo.w, logo.h), w = logo.w * z, t = logo.h * z; d.addImage(logo.url, 'PNG', M, A + (20 - t) / 2, w, t, 'logo', 'FAST'); }
-    for (const [teks, saiz] of h.baris) { d.setFontSize(saiz); for (const b of bungkus(latin(teks), R.W - (h.logo ? 44 : 0), saiz, true)) { d.text(b, R.L / 2, y + 4, { align: 'center' }); y += 5.8; } }
-    d.setFontSize(10); const ky = A + h.kep; let yk = ky;
-    h.kanan.forEach((t, i) => d.text(t, R.L - M, ky + 3.5 + i * 4.6, { align: 'right' }));
-    for (const t of h.kiri) for (const b of bungkus(latin(t), h.wk, 10, true)) { d.text(b, M, yk + 3.5); yk += 4.6; }
+    const h = kepala(g, R.W), mula = d.getNumberOfPages();
+    if (h.logo) { const z = 18 / Math.max(logo.w, logo.h), w = logo.w * z, t = logo.h * z; d.addImage(logo.url, 'PNG', M + (18 - w) / 2, A + (18 - t) / 2, w, t, 'logo', 'FAST'); }
+    if (h.jalur) { d.setFillColor(JALUR); d.roundedRect(M, A + h.jalur.y, R.W, h.jalur.h, 2, 2, 'F'); }
+    d.setDrawColor('#CBD5E1'); d.setLineWidth(.25); for (const x of h.sekat) d.line(M + x.x, A + x.y, M + x.x, A + x.y + x.h);
+    for (const x of h.teks) { d.setFont('helvetica', x.tebal ? 'bold' : 'normal'); d.setFontSize(x.saiz); d.setTextColor(x.warna); d.text(x.t, M + x.x, A + x.y); }
     const badan = g.orang.map((o, i) => [String(i + 1), ...R.lajur.map(x => latin(nilai(x.k, o)))]), lebar = [BIL, ...R.lajur.map(x => x.w)], tajuk = ['Bil', ...R.lajur.map(x => latin(x.label))];
-    d.autoTable({ startY: h.y, margin: { left: M, right: M, top: A, bottom: B }, theme: 'grid', head: [tajuk], body: badan, rowPageBreak: 'avoid',
-      styles: { font: 'helvetica', fontSize: R.fon, textColor: 0, lineColor: 60, lineWidth: .2, cellPadding: { vertical: .3, horizontal: TEPI }, minCellHeight: R.baris(g), valign: 'middle', halign: 'center', overflow: 'linebreak' },
-      headStyles: { fillColor: [229, 231, 235], textColor: 0, fontStyle: 'bold' },
+    d.autoTable({ startY: A + h.tinggi, margin: { left: M, right: M, top: A, bottom: B }, theme: 'grid', head: [tajuk], body: badan, rowPageBreak: 'avoid',
+      styles: { font: 'helvetica', fontSize: R.fon, textColor: 0, lineColor: GARIS, lineWidth: .2, cellPadding: { vertical: .3, horizontal: TEPI }, minCellHeight: R.baris(g), valign: 'middle', halign: 'center', overflow: 'linebreak' },
+      headStyles: { fillColor: GELAP, textColor: 255, fontStyle: 'bold' },
       columnStyles: Object.fromEntries(lebar.map((w, i) => [i, { cellWidth: w, halign: KIRI.has(R.lajur[i - 1]?.k) ? 'left' : 'center' }])) });
     const akhir = d.getNumberOfPages();
-    if (akhir > mula) for (let p = mula; p <= akhir; p++) { d.setPage(p); d.setFont('helvetica', 'normal'); d.setFontSize(8); d.text(latin(`${g.kelas ? g.kelas.nama + '  ' : ''}${p - mula + 1}/${akhir - mula + 1}`), R.L - M, R.H - 6, { align: 'right' }); }
+    if (akhir > mula) for (let p = mula; p <= akhir; p++) { d.setPage(p); d.setFont('helvetica', 'normal'); d.setFontSize(8); d.setTextColor(KELABU); d.text(latin(`${g.kelas ? g.kelas.nama + '  ' : ''}${p - mula + 1}/${akhir - mula + 1}`), R.L - M, R.H - 6, { align: 'right' }); }
     d.setPage(akhir);
   });
   const satu = jenis === 'murid' && (G.length === 1 ? G[0].kelas.nama : `${G.length} kelas`);
